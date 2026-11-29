@@ -13,6 +13,7 @@ Esta documentação segue a organização do projeto de referência `lupia-sales
 5. [Desenho técnico](./architecture/system-design.md) e [estrutura de pastas](./architecture/project-structure.md): tecnologias, organização e responsabilidades.
 6. [Plano de implementação](./implementation/roadmap.md): divisão do grupo e sequência de entrega.
 7. [Roteiro de testes](./testing/roteiro-de-testes.md) e [autoavaliação](./autoavaliacao.md): verificação da entrega.
+8. [Plano da Carta C3 — Segundo Cérebro](./implementation/plano-da-carta-mcp.md)
 
 ## Organização
 

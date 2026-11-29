@@ -131,6 +131,16 @@ pnpm openapi
 
 Para alterar o schema: edite os arquivos de `src/infra/db/drizzle/schema/`, execute `pnpm db:generate`, revise o SQL gerado e aplique com `pnpm db:migrate`. Não edite migrations já aplicadas.
 
+### MCP local
+
+Com a API em execução, inicie o servidor como um processo `stdio` a partir da raiz do projeto. Configure `MCP_PARTICIPANT_ID` com o UUID de um participante cadastrado. `MCP_API_URL` é opcional e usa `http://127.0.0.1:3333` por padrão.
+
+```bash
+MCP_PARTICIPANT_ID='UUID-do-participante' pnpm --silent mcp
+```
+
+O servidor oferece as ferramentas `buscar_metas` e `consultar_progresso_diario`. O [Plano da Carta C3](docs/implementation/plano-da-carta-mcp.md) descreve o fluxo de demonstração.
+
 ## Integração contínua
 
 O workflow `.github/workflows/ci.yml` executa em pushes e pull requests para `main` e `develop`, além de permitir execução manual pelo GitHub Actions. Ele instala as dependências pelo lockfile, verifica tipos e lint, aplica migrations, executa testes unitários e de integração com PostgreSQL 17, compila a API e confere se `openapi.json` está atualizado.

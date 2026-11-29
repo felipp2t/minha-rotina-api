@@ -97,16 +97,16 @@ describe('Get daily progress', () => {
     expect((await progress('2026-10-13')).isRight()).toBe(true)
   })
 
-  it.each([
-    '2026-10-08',
-    '2026-10-14',
-  ])('rejects %s outside the goal period', async (date) => {
-    const { progress } = setup()
+  it.each(['2026-10-08', '2026-10-14'])(
+    'rejects %s outside the goal period',
+    async (date) => {
+      const { progress } = setup()
 
-    expect((await progress(date)).value).toBeInstanceOf(
-      InvalidProgressDateError,
-    )
-  })
+      expect((await progress(date)).value).toBeInstanceOf(
+        InvalidProgressDateError,
+      )
+    },
+  )
 
   it('rejects any date while the goal has not started', async () => {
     const { progress } = setup({ startDate: '2026-10-14' })

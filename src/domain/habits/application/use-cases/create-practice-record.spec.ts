@@ -77,17 +77,17 @@ describe('Create practice record', () => {
     expect(records.items).toHaveLength(3)
   })
 
-  it.each([
-    '2026-10-08',
-    '2026-10-14',
-  ])('rejects %s outside the goal period (R2)', async (date) => {
-    const { records, register } = setup()
+  it.each(['2026-10-08', '2026-10-14'])(
+    'rejects %s outside the goal period (R2)',
+    async (date) => {
+      const { records, register } = setup()
 
-    const result = await register(date)
+      const result = await register(date)
 
-    expect(result.value).toBeInstanceOf(InvalidPracticeDateError)
-    expect(records.items).toHaveLength(0)
-  })
+      expect(result.value).toBeInstanceOf(InvalidPracticeDateError)
+      expect(records.items).toHaveLength(0)
+    },
+  )
 
   it('rejects records while the goal has not started (R2)', async () => {
     const { records, register } = setup({ startDate: '2026-10-14' })
