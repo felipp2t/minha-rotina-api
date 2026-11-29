@@ -17,8 +17,8 @@ O servidor terá um ponto de entrada TypeScript no mesmo repositório, com proce
 
 Um comando local prepara, pela API, um participante fictício e uma meta diária de 30 minutos com dois registros que somam 20 minutos. Na demonstração, a pergunta “Quanto caminhei hoje?” deve produzir uma resposta equivalente a “Você caminhou 20 de 30 minutos. Faltam 10 minutos para cumprir a meta de hoje.” A evidência deve mostrar o Codex chamando as duas ferramentas com sucesso.
 
-## Ponto a validar com o professor
+## Maior risco e ponto a validar com o professor
 
-O enunciado geral pede CRUD por entidade. O plano preserva o contrato atual da API, incluindo o encerramento de metas e a manutenção do histórico. A aceitação dessa equivalência precisa ser confirmada com o professor. A revisão da entrega N3 também deve conferir os filtros de listagem, a configuração local e os itens de documentação exigidos.
+O enunciado geral pede CRUD por entidade. O plano preserva o contrato atual da API, incluindo o encerramento de metas e a manutenção do histórico. A aceitação dessa equivalência precisa ser confirmada com o professor. O maior risco técnico é a compatibilidade da versão do SDK com o Codex, ainda sem evidência registrada (issue #29). O resultado da revisão dos filtros de listagem, da configuração local e da documentação está na [conferência da entrega N3](../entrega-n3.md).
 
 [Enunciado do N3](https://github.com/placidodaniel/backend-aulas-satc/blob/main/Projeto%20Final/projeto-final.md) · [SDK oficial do MCP para TypeScript](https://github.com/modelcontextprotocol/typescript-sdk) · [Contrato da API](../contrato-da-api.md)
