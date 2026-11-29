@@ -1,32 +1,26 @@
+import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
 import { todayInSaoPaulo } from '../../domain/habits/enterprise/services/today-in-sao-paulo.js'
 import { errorSchema } from '../http/schemas/error.schema.js'
-import {
-  habitGoalListSchema,
-  habitGoalSchema,
-} from '../http/schemas/habit-goal.schema.js'
-import {
-  participantListSchema,
-  participantSchema,
-} from '../http/schemas/participant.schema.js'
+import { habitGoalSchema } from '../http/schemas/habit-goal.schema.js'
+import { participantSchema } from '../http/schemas/participant.schema.js'
 import {
   dailyProgressSchema,
   practiceRecordSchema,
 } from '../http/schemas/practice-record.schema.js'
 
-export const demoParticipant = {
-  name: 'Participante Demonstração',
-  email: 'demonstracao.mcp@example.com',
-}
 const demoGoal = {
   name: 'Caminhada',
   dailyTarget: 30,
   unit: 'MINUTES',
 } as const
 const demoQuantities = [12, 8]
-const pageSize = 100
+const expectedTotal = demoQuantities.reduce(
+  (total, quantity) => total + quantity,
+  0,
+)
 const requestTimeoutMs = 5_000
 
 // Prepara o cenário fictício da demonstração do MCP usando somente a API.
@@ -66,55 +60,14 @@ export async function prepareDemo(apiUrl: string) {
     return parsed.data
   }
 
-  async function findOrCreateParticipant() {
-    let page = 1
-    let totalPages = 1
-    do {
-      const result = await request(
-        `/participants?page=${page}&limit=${pageSize}`,
-        participantListSchema,
-      )
-      const found = result.data.find(
-        ({ email }) => email === demoParticipant.email,
-      )
-      if (found) return found
-      totalPages = result.pagination.totalPages
-      page += 1
-    } while (page <= totalPages)
-
-    return request('/participants', participantSchema, {
-      method: 'POST',
-      body: demoParticipant,
-    })
-  }
-
-  async function findOpenGoals(participantId: string) {
-    const openGoals: z.infer<typeof habitGoalSchema>[] = []
-    let page = 1
-    let totalPages = 1
-    do {
-      const result = await request(
-        `/participants/${participantId}/goals?page=${page}&limit=${pageSize}`,
-        habitGoalListSchema,
-      )
-      openGoals.push(...result.data.filter((goal) => goal.closedAt === null))
-      totalPages = result.pagination.totalPages
-      page += 1
-    } while (page <= totalPages)
-    return openGoals
-  }
-
   const today = todayInSaoPaulo()
-  const participant = await findOrCreateParticipant()
-
-  // Não há exclusão na API: encerrar as metas anteriores preserva o histórico
-  // e deixa uma única meta aberta para a busca do MCP.
-  for (const goal of await findOpenGoals(participant.id)) {
-    await request(`/goals/${goal.id}/closure`, habitGoalSchema, {
-      method: 'POST',
-    })
-  }
-
+  const participant = await request('/participants', participantSchema, {
+    method: 'POST',
+    body: {
+      name: 'Participante Demonstração',
+      email: `demonstracao.mcp+${randomUUID()}@example.com`,
+    },
+  })
   const goal = await request('/goals', habitGoalSchema, {
     method: 'POST',
     body: { ...demoGoal, participantId: participant.id, startDate: today },
@@ -129,6 +82,19 @@ export async function prepareDemo(apiUrl: string) {
     `/goals/${goal.id}/progress?date=${today}`,
     dailyProgressSchema,
   )
+
+  if (
+    progress.goalId !== goal.id ||
+    progress.date !== today ||
+    progress.unit !== demoGoal.unit ||
+    progress.dailyTarget !== demoGoal.dailyTarget ||
+    progress.totalCompleted !== expectedTotal ||
+    progress.completed
+  ) {
+    throw new Error(
+      `Progresso inesperado. Esperado: ${expectedTotal} de ${demoGoal.dailyTarget} minutos em ${today}, dia ainda não cumprido. Recebido: ${JSON.stringify(progress)}.`,
+    )
+  }
 
   return { participantId: participant.id, goalId: goal.id, progress }
 }

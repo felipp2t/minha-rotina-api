@@ -30,8 +30,7 @@ Se a API usar outro endereço, defina `MCP_API_URL` no `.env`; o padrão é `htt
 
 | Passo | Rota |
 |---|---|
-| Procura o participante `demonstracao.mcp@example.com` e o cria se não existir | `GET /participants`, `POST /participants` |
-| Encerra as metas abertas desse participante | `GET /participants/{id}/goals`, `POST /goals/{id}/closure` |
+| Cria um participante fictício com e-mail único | `POST /participants` |
 | Cria a meta “Caminhada”, de 30 minutos, com início hoje | `POST /goals` |
 | Registra 12 e 8 minutos hoje | `POST /goals/{id}/records` |
 | Confere o progresso do dia | `GET /goals/{id}/progress` |
@@ -40,9 +39,7 @@ Se a API usar outro endereço, defina `MCP_API_URL` no `.env`; o padrão é `htt
 
 ## Repetição
 
-- O resultado esperado é sempre 20 de 30 minutos, em uma única meta aberta.
-- O UUID do participante se mantém no mesmo banco; não é preciso reconfigurar o MCP.
-- Cada execução cria uma meta nova. As anteriores ficam encerradas, com o histórico, porque a API não tem exclusão. Elas aparecem na busca do MCP apenas com `incluirEncerradas`.
-- O comando encerra **todas** as metas abertas do participante de demonstração. Não use esse participante para dados que queira manter abertos.
-- Rode de novo no dia da apresentação: o cenário vale para o dia em que foi preparado.
-- Se o comando falhar no meio, execute-o novamente.
+- Cada execução cria um participante fictício e uma meta próprios. Copie o novo `MCP_PARTICIPANT_ID` para a configuração do MCP.
+- O comando confirma que os dois registros somam 20 de 30 minutos e que o dia ainda não foi cumprido.
+- Rode de novo no dia da apresentação para preparar dados para a data atual.
+- Se uma execução falhar, rode novamente. A API mantém os dados que já tiver gravado para aquele participante fictício.

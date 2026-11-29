@@ -323,7 +323,7 @@ Com a API em execução, prepare o cenário fictício (20 de 30 minutos de camin
 pnpm demo:prepare
 ```
 
-Coloque no `.env` a linha `MCP_PARTICIPANT_ID=...` exibida pelo comando e inicie o servidor:
+Cada execução cria um participante fictício novo. Coloque no `.env` a linha `MCP_PARTICIPANT_ID=...` exibida pelo comando e inicie o servidor:
 
 ```bash
 pnpm --silent mcp
