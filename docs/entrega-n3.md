@@ -60,39 +60,15 @@ O [Plano da Carta](./implementation/plano-da-carta-mcp.md) está registrado no r
 
 Em 29/11/2026, no Windows com Node.js 24: `pnpm typecheck`, Biome (com finais de linha CRLF do checkout), `pnpm test:unit` (124 testes) e `pnpm build` passaram. Os testes de integração, a execução pelo Docker Compose e `pnpm demo:prepare` contra o PostgreSQL **não foram executados**, pois não havia banco disponível no ambiente.
 
-## Issues a abrir
+## Issues abertas
 
-Textos prontos para criar no GitHub. Ainda não foram abertas.
+Lacunas que precisam de implementação ou decisão, abertas em 01/12/2026:
 
-### 1. Definir e completar o CRUD exigido pelo N3
-
-Aguardar a resposta do professor.
-
-- [ ] Registrar a resposta em `docs/entrega-n3.md`.
-- [ ] Se o contrato atual não for aceito, implementar as operações pedidas sem violar R1 e R3 e sem apagar histórico.
-- [ ] Atualizar contrato, OpenAPI, README e testes.
-
-### 2. Adicionar filtros de busca às listagens
-
-- [ ] Definir parâmetros opcionais para participantes (nome, e-mail), metas (nome, unidade, status) e registros (intervalo de datas).
-- [ ] Aplicar os filtros antes da paginação, com totais coerentes.
-- [ ] Atualizar contrato, OpenAPI, README e testes.
-
-### 3. Permitir escolher a ordenação das listagens
-
-- [ ] Definir campos e direção permitidos, mantendo a ordem atual como padrão e o UUID como desempate.
-- [ ] Validar parâmetros inválidos com `400`.
-- [ ] Atualizar contrato, OpenAPI, README e testes.
-
-### 4. Versionar o `.env` de desenvolvimento
-
-- [ ] Remover `.env` do `.gitignore` e commitar somente valores locais, sem segredos nem UUIDs pessoais.
-- [ ] Ajustar as instruções de execução.
-- [ ] Conferir um clone novo seguindo apenas o README.
-
-### 5. Ampliar a Visualização de Dados (recomendada)
-
-O enunciado exemplifica a aplicação com estatísticas e agregações para um dashboard; hoje há o progresso de uma meta em um dia.
-
-- [ ] Avaliar uma rota de estatísticas por período (totais por dia e dias cumpridos), usando as entidades existentes.
-- [ ] Atualizar contrato, OpenAPI, README e testes.
+| Lacuna | Issue |
+|---|---|
+| CRUD exigido pelo N3 (depende da resposta do professor) | [#35](https://github.com/felipp2t/minha-rotina-api/issues/35) |
+| Filtros de busca nas listagens | [#36](https://github.com/felipp2t/minha-rotina-api/issues/36) |
+| Ordenação escolhida pelo cliente | [#37](https://github.com/felipp2t/minha-rotina-api/issues/37) |
+| `.env` de desenvolvimento versionado | [#38](https://github.com/felipp2t/minha-rotina-api/issues/38) |
+| Estatísticas por período para a Visualização de Dados (recomendada) | [#39](https://github.com/felipp2t/minha-rotina-api/issues/39) |
+| Evidência do MCP no Codex | [#29](https://github.com/felipp2t/minha-rotina-api/issues/29) |
