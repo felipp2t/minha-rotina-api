@@ -1,11 +1,15 @@
 import { type Either, left, right } from '../../../../core/types/either.js'
 import type { PracticeRecord } from '../../enterprise/entities/practice-record.js'
 import type { HabitGoalRepository } from '../repositories/habit-goal-repository.js'
-import type { PaginationInput } from '../repositories/participant-repository.js'
-import type { PracticeRecordRepository } from '../repositories/practice-record-repository.js'
+import type { SortedPaginationInput } from '../repositories/participant-repository.js'
+import type {
+  PracticeRecordRepository,
+  PracticeRecordSortField,
+} from '../repositories/practice-record-repository.js'
 import { HabitGoalNotFoundError } from './errors/habit-goal-not-found-error.js'
 
-export interface GetPracticeRecordsInput extends PaginationInput {
+export interface GetPracticeRecordsInput
+  extends SortedPaginationInput<PracticeRecordSortField> {
   goalId: string
 }
 
@@ -24,6 +28,8 @@ export class GetPracticeRecordsUseCase {
     goalId,
     page,
     limit,
+    sortBy,
+    direction,
   }: GetPracticeRecordsInput): Promise<
     Either<HabitGoalNotFoundError, GetPracticeRecordsOutput>
   > {
@@ -37,6 +43,8 @@ export class GetPracticeRecordsUseCase {
       await this.practiceRecordRepository.findManyByGoalId(goalId, {
         page,
         limit,
+        sortBy,
+        direction,
       })
 
     return right({

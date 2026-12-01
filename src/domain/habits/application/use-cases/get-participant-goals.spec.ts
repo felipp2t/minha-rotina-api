@@ -30,14 +30,24 @@ beforeEach(async () => {
 
 describe('List participant goals', () => {
   it('checks participant existence even when the list would be empty', async () => {
-    const result = await sut.execute('missing', { page: 1, limit: 20 })
+    const result = await sut.execute('missing', {
+      page: 1,
+      limit: 20,
+      sortBy: 'name',
+      direction: 'asc',
+    })
 
     expect(result.isLeft()).toBe(true)
     expect(result.value).toBeInstanceOf(ParticipantNotFoundError)
   })
 
   it('returns zero pages for an existing participant without goals', async () => {
-    const result = await sut.execute('participant', { page: 5, limit: 20 })
+    const result = await sut.execute('participant', {
+      page: 5,
+      limit: 20,
+      sortBy: 'name',
+      direction: 'asc',
+    })
 
     expect(result.isRight()).toBe(true)
     expect(result.value).toMatchObject({
@@ -77,14 +87,24 @@ describe('List participant goals', () => {
       }),
     )
 
-    const first = await sut.execute('participant', { page: 1, limit: 1 })
+    const first = await sut.execute('participant', {
+      page: 1,
+      limit: 1,
+      sortBy: 'name',
+      direction: 'asc',
+    })
 
     if (first.isLeft()) throw first.value
 
     expect(first.value.goals[0]?.id.toString()).toBe('1')
     expect(first.value.goals[0]?.isClosed).toBe(true)
 
-    const second = await sut.execute('participant', { page: 2, limit: 1 })
+    const second = await sut.execute('participant', {
+      page: 2,
+      limit: 1,
+      sortBy: 'name',
+      direction: 'asc',
+    })
 
     if (second.isLeft()) throw second.value
 
@@ -96,7 +116,12 @@ describe('List participant goals', () => {
       totalPages: 3,
     })
 
-    const beyond = await sut.execute('participant', { page: 100, limit: 2 })
+    const beyond = await sut.execute('participant', {
+      page: 100,
+      limit: 2,
+      sortBy: 'name',
+      direction: 'asc',
+    })
 
     expect(beyond.value).toMatchObject({
       goals: [],

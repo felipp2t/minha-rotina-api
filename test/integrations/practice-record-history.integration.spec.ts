@@ -46,8 +46,13 @@ async function insertGoal(closedAt: string | null = null) {
   return id
 }
 
-async function insertRecord(goalId: string, date: string, id = randomUUID()) {
-  const record = { id, goalId, date, quantity: 15 }
+async function insertRecord(
+  goalId: string,
+  date: string,
+  id = randomUUID(),
+  quantity = 15,
+) {
+  const record = { id, goalId, date, quantity }
   await testDatabase.database.db.insert(practiceRecords).values(record)
   return record
 }
@@ -90,6 +95,49 @@ describe('Practice record history HTTP API with PostgreSQL', () => {
       pagination: { page: 2, limit: 2, total: 3, totalPages: 2 },
     })
   })
+
+  it('sorts by the chosen field and direction with UUID tie-break', async () => {
+    const goalId = await insertGoal()
+    const a = await insertRecord(
+      goalId,
+      '2026-10-01',
+      '00000000-0000-4000-8000-000000000001',
+      5,
+    )
+    const b = await insertRecord(
+      goalId,
+      '2026-10-02',
+      '00000000-0000-4000-8000-000000000002',
+      9,
+    )
+    const c = await insertRecord(
+      goalId,
+      '2026-10-03',
+      '00000000-0000-4000-8000-000000000003',
+      5,
+    )
+    const ids = async (query: string) =>
+      (await get(`/goals/${goalId}/records?${query}`))
+        .json()
+        .data.map((item: { id: string }) => item.id)
+    expect(await ids('direction=desc')).toEqual([c.id, b.id, a.id])
+    expect(await ids('sortBy=quantity')).toEqual([a.id, c.id, b.id])
+    expect(await ids('sortBy=quantity&direction=desc')).toEqual([
+      b.id,
+      a.id,
+      c.id,
+    ])
+  })
+
+  it.each(['sortBy=id', 'sortBy=name', 'direction=up', 'direction='])(
+    'rejects invalid sorting: %s',
+    async (query) => {
+      const goalId = await insertGoal()
+      const response = await get(`/goals/${goalId}/records?${query}`)
+      expect(response.statusCode).toBe(400)
+      expect(response.json().metadata.fields.length).toBeGreaterThan(0)
+    },
+  )
 
   it('returns real totals beyond the last page and zero pages when empty', async () => {
     const goalId = await insertGoal()

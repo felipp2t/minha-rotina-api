@@ -19,6 +19,8 @@ export const getParticipantGoalsController: FastifyPluginCallbackZod = (
       schema: {
         operationId: 'listParticipantGoals',
         summary: 'List participant goals',
+        description:
+          'Default order: name ascending, then UUID. Choose with sortBy (name, startDate, dailyTarget) and direction.',
         tags: ['goals'],
         params: participantIdParamsSchema,
         querystring: habitGoalListQuerySchema,

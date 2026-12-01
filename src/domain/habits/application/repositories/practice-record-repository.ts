@@ -1,5 +1,7 @@
 import type { PracticeRecord } from '../../enterprise/entities/practice-record.js'
-import type { PaginationInput } from './participant-repository.js'
+import type { SortedPaginationInput } from './participant-repository.js'
+
+export type PracticeRecordSortField = 'date' | 'quantity'
 
 export interface PracticeRecordPage {
   records: PracticeRecord[]
@@ -10,7 +12,7 @@ export abstract class PracticeRecordRepository {
   abstract create(record: PracticeRecord): Promise<boolean>
   abstract findManyByGoalId(
     goalId: string,
-    pagination: PaginationInput,
+    pagination: SortedPaginationInput<PracticeRecordSortField>,
   ): Promise<PracticeRecordPage>
   abstract findById(id: string): Promise<PracticeRecord | null>
   abstract sumQuantityByGoalIdAndDate(

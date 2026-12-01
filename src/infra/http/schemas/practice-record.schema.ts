@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { PracticeRecord } from '../../../domain/habits/enterprise/entities/practice-record.js'
-import { participantListQuerySchema } from './participant.schema.js'
+import { listQuerySchema } from './participant.schema.js'
 
 const MAX_QUANTITY = 2_147_483_647
 
@@ -11,7 +11,10 @@ export const practiceRecordParamsSchema = z.strictObject({
   goalId: z.uuid('Informe um UUID válido.'),
   id: z.uuid('Informe um UUID válido.'),
 })
-export const practiceRecordListQuerySchema = participantListQuerySchema
+export const practiceRecordListQuerySchema = listQuerySchema([
+  'date',
+  'quantity',
+])
 export const createPracticeRecordBodySchema = z.strictObject({
   date: z.iso.date('Informe uma data válida no formato AAAA-MM-DD.'),
   quantity: z
