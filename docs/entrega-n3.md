@@ -28,9 +28,9 @@ Pergunta sugerida:
 | Filtros de busca no `GET` de listagem | **Não atende** | Só `page` e `limit` são aceitos |
 | PostgreSQL pelo Docker Compose | Atende | `docker-compose.yml` e migrations em `drizzle/` |
 | Swagger/OpenAPI | Atende | Swagger UI em `/docs/` e `openapi.json` com as 11 rotas, conferido no CI |
-| `.env` commitado | **Não atende** | Só `.env.example` está no repositório; `.env` está no `.gitignore` |
+| `.env` commitado | Atende | `.env` versionado só com valores locais de desenvolvimento (iguais aos do `docker-compose.yml`); variantes `.env.*` ficam no `.gitignore` |
 | README com tema, integrantes, entidades, rotas, erros e execução | Atende | [README](../README.md) |
-| Repositório público e clonável | Público confirmado | Visibilidade pública na API do GitHub. Clonar e executar sem configuração extra depende do item `.env` |
+| Repositório público e clonável | Público confirmado | Visibilidade pública na API do GitHub. O `.env` já vem no clone, então não há configuração extra além de Docker, pnpm e Node.js |
 
 ## Checklist do README
 
@@ -69,6 +69,5 @@ Lacunas que precisam de implementação ou decisão, abertas em 01/12/2026:
 | CRUD exigido pelo N3 (depende da resposta do professor) | [#35](https://github.com/felipp2t/minha-rotina-api/issues/35) |
 | Filtros de busca nas listagens | [#36](https://github.com/felipp2t/minha-rotina-api/issues/36) |
 | Ordenação escolhida pelo cliente | [#37](https://github.com/felipp2t/minha-rotina-api/issues/37) |
-| `.env` de desenvolvimento versionado | [#38](https://github.com/felipp2t/minha-rotina-api/issues/38) |
 | Estatísticas por período para a Visualização de Dados (recomendada) | [#39](https://github.com/felipp2t/minha-rotina-api/issues/39) |
 | Evidência do MCP no Codex | [#29](https://github.com/felipp2t/minha-rotina-api/issues/29) |

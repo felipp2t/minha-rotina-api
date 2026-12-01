@@ -6,18 +6,18 @@ Pré-requisitos: API em execução (`pnpm dev`), `pnpm demo:prepare` já executa
 
 ## 1. Configurar o MCP no Codex
 
-Com o Codex fechado, adicione a `~/.codex/config.toml` (no Windows, `%USERPROFILE%/.codex/config.toml`), preservando o restante. Use o caminho absoluto do repositório. O servidor lê `MCP_PARTICIPANT_ID` (e, se quiser, `MCP_API_URL`) do `.env` do `cwd`, onde o passo 4 de [Demonstração do MCP](../demonstracao-mcp.md) já pede para colocá-lo; não repita esses valores aqui:
+Com o Codex fechado, adicione a `~/.codex/config.toml` (no Windows, `%USERPROFILE%/.codex/config.toml`), preservando o restante. Use o caminho absoluto do repositório. O servidor lê `MCP_PARTICIPANT_ID` (e, se quiser, `MCP_API_URL`) do `.env.local` do `cwd`, onde o passo 4 de [Demonstração do MCP](../demonstracao-mcp.md) já pede para colocá-lo; não repita esses valores aqui:
 
 ```toml
 [mcp_servers.minha_rotina]
 command = "node"
-args = ["--env-file-if-exists=.env", "--import", "tsx/esm", "src/infra/mcp/server.ts"]
+args = ["--env-file-if-exists=.env", "--env-file-if-exists=.env.local", "--import", "tsx/esm", "src/infra/mcp/server.ts"]
 cwd = "C:/caminho/minha-rotina"
 ```
 
 Os `args` repetem o script `mcp` do `package.json` sem passar pelo `pnpm`, evitando problemas com shims no Windows; se esse script mudar, atualize o trecho. Se `node` não estiver no PATH do Codex, use o caminho absoluto do executável. O Codex inicia o processo stdio sozinho: não suba o servidor manualmente. Não versione essa configuração.
 
-Confira com `codex mcp list`, abra o `codex` e use `/mcp` para ver `buscar_metas` e `consultar_progresso_diario`. Se não aparecerem, revise `cwd`, o `MCP_PARTICIPANT_ID` no `.env`, as dependências e a API, e reinicie a sessão.
+Confira com `codex mcp list`, abra o `codex` e use `/mcp` para ver `buscar_metas` e `consultar_progresso_diario`. Se não aparecerem, revise `cwd`, o `MCP_PARTICIPANT_ID` no `.env.local`, as dependências e a API, e reinicie a sessão.
 
 ## 2. Demonstrar
 

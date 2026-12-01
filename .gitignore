@@ -1,6 +1,5 @@
 node_modules/
 dist/
 coverage/
-.env
+# .env (desenvolvimento) é versionado; variantes locais e de outros ambientes não
 .env.*
-!.env.example

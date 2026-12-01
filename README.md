@@ -60,7 +60,7 @@ Convenção: código, campos JSON, rotas e identificadores de banco em inglês; 
 - Não há atualização (`update`) nem exclusão (`delete`) das entidades. Metas são encerradas, preservando o histórico. A aceitação desse contrato diante do requisito de CRUD por entidade **ainda não foi validada com o professor para o N3**.
 - As listagens têm paginação e ordem fixa; não há filtros de busca nem escolha de ordenação.
 - Não há lista geral de metas nem de registros: as metas são listadas por participante e os registros por meta.
-- O arquivo `.env` não é versionado; é preciso copiá-lo de `.env.example`.
+- O `.env` versionado contém somente valores de desenvolvimento local. Valores próprios ou sensíveis devem ir em `.env.local`, ignorado pelo Git.
 - O Docker Compose sobe somente o PostgreSQL; a API roda com pnpm.
 - As estatísticas se limitam ao progresso de uma meta em um dia. Não há agregação por período nem dashboard.
 - Não há autenticação: quem acessa a API pode consultar qualquer participante. A restrição a um participante existe somente no servidor MCP.
@@ -273,11 +273,10 @@ Recurso inexistente (`404`):
 
 ## Como executar
 
-Requisitos: Node.js 24+, pnpm 11.10.0 e Docker com Compose. Execute na raiz:
+Requisitos: Node.js 24+, pnpm 11.10.0 e Docker com Compose. O `.env` de desenvolvimento já vem no repositório; não é preciso criá-lo nem copiá-lo. Execute na raiz:
 
 ```bash
 pnpm install --frozen-lockfile
-cp .env.example .env
 docker compose up -d --wait
 pnpm db:migrate
 pnpm dev
@@ -285,7 +284,7 @@ pnpm dev
 
 API: `http://localhost:3333`. Swagger UI: `http://localhost:3333/docs/`.
 
-O PostgreSQL usa a porta local `5439` e persiste os dados em um volume Docker. As credenciais de `.env.example` são apenas para desenvolvimento local. Ajuste `DATABASE_URL`, `HOST` e `PORT` se necessário. A API aplica migrations pendentes também ao iniciar; não cria tabelas por outro mecanismo.
+O PostgreSQL usa a porta local `5439` e persiste os dados em um volume Docker. As credenciais de `.env` são apenas para desenvolvimento local e coincidem com as do `docker-compose.yml`. Para ajustar `DATABASE_URL`, `HOST` ou `PORT`, ou definir valores pessoais, crie `.env.local`: os scripts o carregam depois do `.env` e ele prevalece. Não commite segredos no `.env`; qualquer `.env.*` (inclusive `.env.local`) é ignorado pelo Git. A API aplica migrations pendentes também ao iniciar; não cria tabelas por outro mecanismo.
 
 Para executar o build:
 
@@ -323,7 +322,7 @@ Com a API em execução, prepare o cenário fictício (20 de 30 minutos de camin
 pnpm demo:prepare
 ```
 
-Cada execução cria um participante fictício novo. Coloque no `.env` a linha `MCP_PARTICIPANT_ID=...` exibida pelo comando e inicie o servidor:
+Cada execução cria um participante fictício novo. Coloque no `.env.local` (não no `.env` versionado) a linha `MCP_PARTICIPANT_ID=...` exibida pelo comando e inicie o servidor:
 
 ```bash
 pnpm --silent mcp

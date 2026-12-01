@@ -22,9 +22,9 @@ O comando `pnpm demo:prepare` monta o cenário fictício usando somente as rotas
    MCP_PARTICIPANT_ID=<uuid-do-participante>
    ```
 
-4. Copie a linha `MCP_PARTICIPANT_ID=...` para o `.env`, que o script `pnpm mcp` carrega. Se o cliente MCP definir variáveis próprias, informe o mesmo valor nele.
+4. Copie a linha `MCP_PARTICIPANT_ID=...` para o `.env.local` (ignorado pelo Git; o `.env` é versionado), que o script `pnpm mcp` carrega. Se o cliente MCP definir variáveis próprias, informe o mesmo valor nele.
 
-Se a API usar outro endereço, defina `MCP_API_URL` no `.env`; o padrão é `http://127.0.0.1:3333`.
+Se a API usar outro endereço, defina `MCP_API_URL` no `.env.local`; o padrão é `http://127.0.0.1:3333`.
 
 ## O que o comando faz
 
