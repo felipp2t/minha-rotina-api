@@ -18,20 +18,27 @@ export const participantIdParamsSchema = z.strictObject({
   id: z.uuid('Informe um UUID válido.'),
 })
 export const emptyQuerySchema = z.strictObject({})
-export const participantListQuerySchema = z
-  .strictObject({
-    page: z.coerce
-      .number()
-      .int()
-      .positive()
-      .max(Number.MAX_SAFE_INTEGER)
-      .default(1),
-    limit: z.coerce.number().int().min(1).max(100).default(20),
-  })
-  .refine(({ page, limit }) => Number.isSafeInteger((page - 1) * limit), {
-    message: 'A página solicitada excede o limite suportado.',
-    path: ['page'],
-  })
+export function listQuerySchema<const Fields extends [string, ...string[]]>(
+  sortFields: Fields,
+) {
+  return z
+    .strictObject({
+      page: z.coerce
+        .number()
+        .int()
+        .positive()
+        .max(Number.MAX_SAFE_INTEGER)
+        .default(1),
+      limit: z.coerce.number().int().min(1).max(100).default(20),
+      sortBy: z.enum(sortFields).default(sortFields[0]),
+      direction: z.enum(['asc', 'desc']).default('asc'),
+    })
+    .refine(({ page, limit }) => Number.isSafeInteger((page - 1) * limit), {
+      message: 'A página solicitada excede o limite suportado.',
+      path: ['page'],
+    })
+}
+export const participantListQuerySchema = listQuerySchema(['name', 'email'])
 export const participantListSchema = z.object({
   data: z.array(participantSchema),
   pagination: z.object({

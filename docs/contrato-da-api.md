@@ -16,6 +16,7 @@ Aplicável a `GET /participants`, `GET /participants/{id}/goals` e `GET /goals/{
 
 - Parâmetros opcionais: `page` (inteiro positivo, padrão 1) e `limit` (inteiro entre 1 e 100, padrão 20).
 - Parâmetros inválidos retornam `400`, com o nome do parâmetro em `metadata.fields`. Nas listagens de participantes e metas, `page` e o offset calculado devem estar dentro do intervalo de inteiros seguros do JavaScript.
+- Ordenação opcional: `sortBy` (campo) e `direction` (`asc` ou `desc`, padrão `asc`). Campos permitidos, com o padrão em primeiro lugar: participantes `name`, `email`; metas `name`, `startDate`, `dailyTarget`; registros `date`, `quantity`. Os valores diferenciam maiúsculas e minúsculas. Campo ou direção fora da lista retorna `400`, com o nome do parâmetro em `metadata.fields`. O UUID crescente sempre desempata, independentemente da direção. Sem parâmetros, a ordem é a padrão de cada rota.
 - `data` contém os itens da página, respeitando a ordenação definida para a rota antes do recorte.
 - `pagination` contém `page`, `limit`, `total` e `totalPages`; `total` conta todos os itens da listagem correspondente, não apenas a página.
 - `totalPages = ceil(total / limit)`; se não houver itens, será zero.
@@ -70,7 +71,7 @@ O nome deve conter de 1 a 100 caracteres após remover espaços nas extremidades
 
 ### GET /participants
 
-Ordenação confirmada: nome e, em caso de empate, UUID, ambos crescentes.
+Ordenação padrão: `name` crescente e, em caso de empate, UUID crescente; `sortBy` aceita `name` e `email`.
 
 Sem corpo de entrada. Saída `200`:
 
@@ -102,7 +103,7 @@ Unidades: `ML`, `MINUTES`, `REPETITIONS`. O nome deve conter de 1 a 100 caracter
 
 ### GET /participants/{id}/goals
 
-Sem corpo de entrada. Saída `200`: objeto paginado cujo `data` contém metas no formato da resposta de cadastro, incluindo metas encerradas. Ordenação confirmada: nome e, em caso de empate, UUID, ambos crescentes. Participante inexistente retorna `404`.
+Sem corpo de entrada. Saída `200`: objeto paginado cujo `data` contém metas no formato da resposta de cadastro, incluindo metas encerradas. Ordenação padrão: `name` crescente e, em caso de empate, UUID crescente; `sortBy` aceita `name`, `startDate` e `dailyTarget`. Participante inexistente retorna `404`.
 
 Exemplo com `page=1&limit=20`:
 
@@ -150,7 +151,7 @@ Sem corpo de entrada. Saída `200`:
 {"data":[{"id":"90855dc9-f3bc-4f92-aab7-b8b20e8c4cd3","goalId":"189bc8fc-9e93-4c18-a48e-d11fd7ad4b02","date":"2026-10-09","quantity":15}],"pagination":{"page":1,"limit":20,"total":1,"totalPages":1}}
 ```
 
-Ordenação confirmada: data e, em caso de empate, UUID, ambos crescentes. UUID é um critério de desempate, não indica a sequência de cadastro. Histórico de metas encerradas permanece consultável. Meta inexistente retorna `404`.
+Ordenação padrão: `date` crescente e, em caso de empate, UUID crescente; `sortBy` aceita `date` e `quantity`. UUID é um critério de desempate, não indica a sequência de cadastro. Histórico de metas encerradas permanece consultável. Meta inexistente retorna `404`.
 
 ### GET /goals/{goalId}/records/{id}
 

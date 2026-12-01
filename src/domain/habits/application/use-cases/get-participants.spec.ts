@@ -24,6 +24,8 @@ describe('List participants', () => {
     const result = await new GetParticipantsUseCase(repository).execute({
       page: 2,
       limit: 1,
+      sortBy: 'name',
+      direction: 'asc',
     })
 
     expect(
@@ -51,6 +53,8 @@ describe('List participants', () => {
     const result = await new GetParticipantsUseCase(repository).execute({
       page: 3,
       limit: 20,
+      sortBy: 'name',
+      direction: 'asc',
     })
 
     expect(result).toEqual({
@@ -62,7 +66,7 @@ describe('List participants', () => {
   it('reports zero pages when there are no participants', async () => {
     const result = await new GetParticipantsUseCase(
       new InMemoryParticipantRepository(),
-    ).execute({ page: 1, limit: 20 })
+    ).execute({ page: 1, limit: 20, sortBy: 'name', direction: 'asc' })
 
     expect(result.pagination.totalPages).toBe(0)
   })

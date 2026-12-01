@@ -1,6 +1,9 @@
-import { asc, count, eq, sql } from 'drizzle-orm'
-import type { HabitGoalRepository } from '../../../../domain/habits/application/repositories/habit-goal-repository.js'
-import type { PaginationInput } from '../../../../domain/habits/application/repositories/participant-repository.js'
+import { asc, count, desc, eq, sql } from 'drizzle-orm'
+import type {
+  HabitGoalRepository,
+  HabitGoalSortField,
+} from '../../../../domain/habits/application/repositories/habit-goal-repository.js'
+import type { SortedPaginationInput } from '../../../../domain/habits/application/repositories/participant-repository.js'
 import type { HabitGoal } from '../../../../domain/habits/enterprise/entities/habit-goal.js'
 import type { Database } from '../../database.js'
 import { DrizzleHabitGoalMapper } from '../mappers/drizzle-habit-goal-mapper.js'
@@ -46,7 +49,16 @@ export class DrizzleHabitGoalRepository implements HabitGoalRepository {
     return rows.length === 1
   }
 
-  findByParticipantId(participantId: string, { page, limit }: PaginationInput) {
+  findByParticipantId(
+    participantId: string,
+    {
+      page,
+      limit,
+      sortBy,
+      direction,
+    }: SortedPaginationInput<HabitGoalSortField>,
+  ) {
+    const order = direction === 'desc' ? desc : asc
     return this.database.db.transaction(
       async (transaction) => {
         const filter = eq(habitGoals.participantId, participantId)
@@ -58,7 +70,7 @@ export class DrizzleHabitGoalRepository implements HabitGoalRepository {
           .select()
           .from(habitGoals)
           .where(filter)
-          .orderBy(asc(habitGoals.name), asc(habitGoals.id))
+          .orderBy(order(habitGoals[sortBy]), asc(habitGoals.id))
           .limit(limit)
           .offset((page - 1) * limit)
         return {

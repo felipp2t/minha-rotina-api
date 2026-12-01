@@ -126,6 +126,55 @@ describe('Goal queries HTTP API with PostgreSQL', () => {
       pagination: { page: 50, limit: 2, total: 3, totalPages: 2 },
     })
   })
+  it('sorts by the chosen field and direction with UUID tie-break', async () => {
+    const a = await createGoal({
+      name: 'A',
+      unit: 'ML',
+      dailyTarget: 30,
+      startDate: '2099-03-01',
+    })
+    const b = await createGoal({
+      name: 'B',
+      unit: 'ML',
+      dailyTarget: 10,
+      startDate: '2099-01-01',
+    })
+    const c = await createGoal({
+      name: 'C',
+      unit: 'ML',
+      dailyTarget: 10,
+      startDate: '2099-02-01',
+    })
+    const names = async (query: string) =>
+      (await app.inject(`${listUrl()}?${query}`))
+        .json()
+        .data.map((item: HabitGoalDto) => item.name)
+    expect(await names('direction=desc')).toEqual(['C', 'B', 'A'])
+    expect(await names('sortBy=startDate')).toEqual(['B', 'C', 'A'])
+    expect(await names('sortBy=startDate&direction=desc')).toEqual([
+      'A',
+      'C',
+      'B',
+    ])
+    const [firstTie, secondTie] = [b, c].sort((x, y) =>
+      x.id.localeCompare(y.id),
+    )
+    const order = await names('sortBy=dailyTarget')
+    expect(order).toEqual([firstTie?.name, secondTie?.name, a.name])
+    expect(await names('sortBy=dailyTarget&direction=desc')).toEqual([
+      a.name,
+      firstTie?.name,
+      secondTie?.name,
+    ])
+  })
+  it.each(['sortBy=id', 'sortBy=unit', 'direction=up', 'direction='])(
+    'rejects invalid sorting: %s',
+    async (query) => {
+      const response = await app.inject(`${listUrl()}?${query}`)
+      expect(response.statusCode).toBe(400)
+      expect(response.json().metadata.fields.length).toBeGreaterThan(0)
+    },
+  )
   it('applies the default limit and permits the maximum limit', async () => {
     for (let index = 0; index < 21; index++)
       await createGoal({ name: `Goal ${index.toString().padStart(2, '0')}` })

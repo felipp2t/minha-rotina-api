@@ -24,7 +24,7 @@ Pergunta sugerida:
 | DTOs de entrada e saída | Atende | Schemas Zod em `infra/http/schemas` e funções `to...Dto` |
 | Validação e tratamento de erros | Atende, com equivalência | Zod valida a entrada; `error-handler.ts` trata validação e falhas inesperadas; controllers convertem as falhas de negócio dos casos de uso em `400` ou `404` |
 | Paginação no `GET` de listagem | Atende | `page` e `limit` nas três listagens |
-| Ordenação no `GET` de listagem | **Parcial** | Ordem fixa no servidor; o cliente não escolhe como no `Pageable` |
+| Ordenação no `GET` de listagem | Atende | `sortBy` e `direction` nas três listagens, com a ordem anterior como padrão e UUID como desempate |
 | Filtros de busca no `GET` de listagem | **Não atende** | Só `page` e `limit` são aceitos |
 | PostgreSQL pelo Docker Compose | Atende | `docker-compose.yml` e migrations em `drizzle/` |
 | Swagger/OpenAPI | Atende | Swagger UI em `/docs/` e `openapi.json` com as 11 rotas, conferido no CI |
@@ -68,6 +68,5 @@ Lacunas que precisam de implementação ou decisão, abertas em 01/12/2026:
 |---|---|
 | CRUD exigido pelo N3 (depende da resposta do professor) | [#35](https://github.com/felipp2t/minha-rotina-api/issues/35) |
 | Filtros de busca nas listagens | [#36](https://github.com/felipp2t/minha-rotina-api/issues/36) |
-| Ordenação escolhida pelo cliente | [#37](https://github.com/felipp2t/minha-rotina-api/issues/37) |
 | Estatísticas por período para a Visualização de Dados (recomendada) | [#39](https://github.com/felipp2t/minha-rotina-api/issues/39) |
 | Evidência do MCP no Codex | [#29](https://github.com/felipp2t/minha-rotina-api/issues/29) |

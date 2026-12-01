@@ -1,6 +1,10 @@
-import type { HabitGoalRepository } from '../../src/domain/habits/application/repositories/habit-goal-repository.js'
-import type { PaginationInput } from '../../src/domain/habits/application/repositories/participant-repository.js'
+import type {
+  HabitGoalRepository,
+  HabitGoalSortField,
+} from '../../src/domain/habits/application/repositories/habit-goal-repository.js'
+import type { SortedPaginationInput } from '../../src/domain/habits/application/repositories/participant-repository.js'
 import type { HabitGoal } from '../../src/domain/habits/enterprise/entities/habit-goal.js'
+import { compareSorted } from './compare-sorted.js'
 
 export class InMemoryHabitGoalRepository implements HabitGoalRepository {
   items: HabitGoal[] = []
@@ -29,15 +33,16 @@ export class InMemoryHabitGoalRepository implements HabitGoalRepository {
 
   async findByParticipantId(
     participantId: string,
-    { page, limit }: PaginationInput,
+    {
+      page,
+      limit,
+      sortBy,
+      direction,
+    }: SortedPaginationInput<HabitGoalSortField>,
   ) {
     const ordered = this.items
       .filter((goal) => goal.participantId.toString() === participantId)
-      .sort(
-        (a, b) =>
-          a.name.localeCompare(b.name) ||
-          a.id.toString().localeCompare(b.id.toString()),
-      )
+      .sort((a, b) => compareSorted(a, b, (item) => item[sortBy], direction))
     return {
       goals: ordered.slice((page - 1) * limit, page * limit),
       total: ordered.length,
