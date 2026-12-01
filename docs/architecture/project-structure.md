@@ -18,7 +18,7 @@ minha-rotina-api/
 ├── vitest.config.ts
 ├── drizzle.config.ts
 ├── docker-compose.yml
-├── .env.example
+├── .env
 ├── openapi.json
 ├── drizzle/
 │   └── meta/
