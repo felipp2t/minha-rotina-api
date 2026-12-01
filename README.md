@@ -141,6 +141,10 @@ MCP_PARTICIPANT_ID='UUID-do-participante' pnpm --silent mcp
 
 O servidor oferece as ferramentas `buscar_metas` e `consultar_progresso_diario`. O [Plano da Carta C3](docs/implementation/plano-da-carta-mcp.md) descreve o fluxo de demonstração.
 
+### Demonstração da Carta C3 no Codex (issue #29)
+
+Siga o [roteiro de demonstração](docs/implementation/demonstracao-carta-c3.md) para preparar dados fictícios, configurar o MCP via stdio, consultar a meta Caminhar no Codex e registrar a evidência real. Com a API em execução, use `node scripts/prepare-mcp-demo.mjs` para preparar e validar o cenário de 20 de 30 minutos.
+
 ## Integração contínua
 
 O workflow `.github/workflows/ci.yml` executa em pushes e pull requests para `main` e `develop`, além de permitir execução manual pelo GitHub Actions. Ele instala as dependências pelo lockfile, verifica tipos e lint, aplica migrations, executa testes unitários e de integração com PostgreSQL 17, compila a API e confere se `openapi.json` está atualizado.
