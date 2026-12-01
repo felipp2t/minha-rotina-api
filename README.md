@@ -1,16 +1,12 @@
 # Minha Rotina
 
-Backend para acompanhamento de hábitos saudáveis, desenvolvido como projeto da disciplina de Backend (Engenharia de Software), no tema **Saúde e Bem-Estar**.
+Backend para acompanhamento de hábitos saudáveis, desenvolvido na disciplina de Backend (Engenharia de Software), no tema **Saúde e Bem-Estar**.
 
-**Status:** API de participantes, criação, consulta e encerramento de metas, registros de prática, histórico e progresso diário implementada e integrada à `main` pelo PR #17.
+**Status:** as rotas de participantes, metas, registros de prática, histórico e progresso diário e o servidor MCP local estão implementados. As pendências do N3 estão em [Limitações](#limitações) e na [conferência da entrega N3](docs/entrega-n3.md).
 
-## Problema
+## Descrição do projeto e integrantes
 
-Pessoas que desejam manter uma rotina saudável e precisam acompanhar o quanto praticaram cada dia e consultar seu histórico. O Minha Rotina permite definir metas pessoais diárias e registrar quantidades realizadas, reunindo o acompanhamento em um único sistema.
-
-Por exemplo, uma pessoa define a meta “Caminhar”, com alvo de 30 minutos por dia. Registra 15 minutos pela manhã e 20 à tarde. O sistema apresenta 35 minutos realizados e considera o dia cumprido, mantendo os dois registros no histórico.
-
-## Integrantes
+A pessoa define metas diárias pessoais (por exemplo, “Caminhar” por 30 minutos), registra o que praticou e consulta o histórico e o progresso de cada dia.
 
 | Integrante | Responsabilidade principal |
 |---|---|
@@ -20,19 +16,15 @@ Por exemplo, uma pessoa define a meta “Caminhar”, com alvo de 30 minutos por
 
 Todos participam da integração, dos testes e da apresentação.
 
-## Escopo inicial
+## Problema, tema e aplicação prática
 
-- Cadastrar participantes com nome e e-mail, sem login nesta etapa.
-- Garantir e-mail único, ignorando maiúsculas e espaços nas extremidades.
-- Criar metas com nome livre, alvo diário inteiro positivo, data de início e unidade: ml, minutos ou repetições.
-- Permitir início passado, atual ou futuro.
-- Registrar quantidades inteiras positivas e somar vários registros no mesmo dia.
-- Consultar histórico e progresso diário, inclusive de metas encerradas.
-- Encerrar metas preservando o histórico.
+**Tema:** Saúde e Bem-Estar.
 
-O calendário usa `America/Sao_Paulo`, com datas no formato `AAAA-MM-DD`. Quantidades acima do alvo são aceitas e preservadas. Frontend, autenticação, notificações e edição ou exclusão de registros ficam fora desta etapa.
+**Problema:** pessoas que desejam manter uma rotina saudável precisam acompanhar o quanto praticaram em cada dia e consultar o histórico. O Minha Rotina reúne metas, registros e progresso em um único sistema. Por exemplo, numa meta de 30 minutos, registros de 15 e 20 minutos somam 35 e o dia é considerado cumprido, com os dois registros preservados.
 
-## Regras de negócio
+**Aplicação prática: Visualização de Dados.** A API agrega os registros de uma meta em uma data e devolve o total praticado, o alvo, a unidade e se o dia foi cumprido (`GET /goals/{id}/progress`). A carta C3 leva essa agregação a um agente de IA: o participante pergunta em linguagem natural “Quanto caminhei hoje?” e a resposta é montada a partir dos dados reais, por exemplo “20 de 30 minutos; faltam 10”. A aplicação usa somente as entidades do domínio e não cria tabelas.
+
+### Regras de negócio
 
 | Regra | Comportamento |
 |---|---|
@@ -42,37 +34,52 @@ O calendário usa `America/Sao_Paulo`, com datas no formato `AAAA-MM-DD`. Quanti
 | R4: Calcular o cumprimento diário | Somar as quantidades da mesma meta e data; o dia é cumprido quando o total atinge ou ultrapassa o alvo |
 | R5: Evitar compromissos duplicados | Impedir metas não encerradas com nome e unidade iguais para o mesmo participante, ignorando caixa e espaços nas extremidades do nome |
 
-As regras são aplicadas pelos casos de uso e, quando necessário, garantidas também por constraints e transações no PostgreSQL. Violações de R2, R3 e R5 retornam `400` com mensagem explicativa. Repetir o encerramento retorna sucesso e mantém o instante do primeiro encerramento.
+As regras são aplicadas pelos casos de uso e, quando necessário, garantidas também por constraints e transações no PostgreSQL. Violações de R2, R3 e R5 retornam `400` com mensagem explicativa. Repetir o encerramento retorna sucesso e mantém o instante do primeiro encerramento. O calendário usa `America/Sao_Paulo`, com datas no formato `AAAA-MM-DD`.
 
-## Tecnologias definidas
+## Tecnologias utilizadas
 
-Convenção do projeto: funções, variáveis, classes, campos JSON, rotas e identificadores de banco em inglês. A documentação explicativa permanece em português. Os modelos técnicos são `Participant`, `HabitGoal` e `PracticeRecord`.
+| Responsabilidade | Tecnologia | Equivalente no enunciado (Java) |
+|---|---|---|
+| Runtime e linguagem | Node.js 24 + TypeScript | Java |
+| API HTTP | Fastify 5 | Spring Boot Web |
+| Camadas | Controllers, casos de uso e Repositories | Controller, Service e Repository |
+| Persistência | Drizzle ORM: schemas e contratos de Repository | Spring Data JPA e `@Entity` |
+| Banco de dados | PostgreSQL 17 via Docker Compose | PostgreSQL |
+| Migrations | SQL versionado pelo Drizzle Kit | Migrations |
+| Validação | Zod | Bean Validation |
+| Tratamento de erros | `setErrorHandler` do Fastify e `Either` nos casos de uso | `@RestControllerAdvice` |
+| Documentação da API | `@fastify/swagger` e Swagger UI | `springdoc-openapi` |
+| Servidor MCP (carta C3) | `@modelcontextprotocol/server` | Biblioteca extra da carta |
+| Testes e qualidade | Vitest, Biome/Ultracite e GitHub Actions | JUnit |
+| Dependências | pnpm, `package.json` e lockfile | Maven e `pom.xml` |
 
-| Responsabilidade | Tecnologia |
-|---|---|
-| Runtime e linguagem | Node.js + TypeScript |
-| API HTTP | Fastify |
-| Validação de entrada | Zod |
-| Banco de dados | PostgreSQL |
-| Persistência | Drizzle ORM |
+Convenção: código, campos JSON, rotas e identificadores de banco em inglês; documentação em português.
 
-PostgreSQL roda via Docker Compose, com migrations SQL versionadas pelo Drizzle Kit. A API usa Swagger UI em `/docs/` e exporta OpenAPI com `pnpm openapi`. O lockfile fixa as versões instaladas.
+## Limitações
 
-## Entidades e estrutura
+- Não há atualização (`update`) nem exclusão (`delete`) das entidades. Metas são encerradas, preservando o histórico. A aceitação desse contrato diante do requisito de CRUD por entidade **ainda não foi validada com o professor para o N3**.
+- As listagens têm paginação e ordem fixa; não há filtros de busca nem escolha de ordenação.
+- Não há lista geral de metas nem de registros: as metas são listadas por participante e os registros por meta.
+- O arquivo `.env` não é versionado; é preciso copiá-lo de `.env.example`.
+- O Docker Compose sobe somente o PostgreSQL; a API roda com pnpm.
+- As estatísticas se limitam ao progresso de uma meta em um dia. Não há agregação por período nem dashboard.
+- Não há autenticação: quem acessa a API pode consultar qualquer participante. A restrição a um participante existe somente no servidor MCP.
+- O MCP é local, somente de leitura e a demonstração no Codex ainda não foi registrada (issue #29).
+- Frontend e notificações ficam fora do escopo.
 
-Os IDs das três entidades são UUIDs gerados pelo backend, representados como strings na API e armazenados em colunas `uuid` no PostgreSQL. Chaves estrangeiras também usam `uuid`.
+## Entidades
 
-Um **Participante** possui várias **Metas de hábito**; cada meta possui vários **Registros de prática**. O progresso diário é calculado a partir dos registros.
+Os IDs são UUIDs gerados pelo backend, strings na API e colunas `uuid` no PostgreSQL. Um **Participante** possui várias **Metas de hábito**; cada meta possui vários **Registros de prática**. O progresso diário é calculado e não possui tabela. Veja o [diagrama das tabelas](docs/modelo-de-dominio.md).
 
-Este repositório contém um único backend, com código em `src/` e configurações na raiz. As regras são implementadas em casos de uso no contexto `domain/habits`; controllers e factories ficam em `infra/http`, e schemas, mappers e repositórios Drizzle em `infra/db`.
-
-As tabelas abaixo mapeiam as classes e módulos de cada entidade por camada. Os caminhos são relativos a `src/`; arquivos `.spec.ts` de teste foram omitidos. Controllers são plugins Fastify e factories são funções, não classes.
-
-Na equivalência com a disciplina, os casos de uso cumprem a responsabilidade dos Services. Conforme informado por Felipe, o professor aceita a organização adotada.
+| Entidade | Descrição | Campos na API |
+|---|---|---|
+| Participante (`Participant`) | Pessoa que mantém suas metas. O e-mail é único, sem diferenciar maiúsculas nem espaços nas extremidades | `id`, `name`, `email` |
+| Meta de hábito (`HabitGoal`) | Compromisso diário de um participante, com alvo e unidade fixos (`ML`, `MINUTES` ou `REPETITIONS`) | `id`, `participantId`, `name`, `dailyTarget`, `unit`, `startDate`, `closedAt` |
+| Registro de prática (`PracticeRecord`) | Quantidade praticada em uma data, na unidade da meta | `id`, `goalId`, `date`, `quantity` |
 
 ## Rotas
 
-URL base local: `http://localhost:3333`.
+URL base local: `http://localhost:3333`. A documentação interativa fica em `/docs/` e o documento OpenAPI em [openapi.json](openapi.json). Corpos e parâmetros desconhecidos são rejeitados.
 
 | Método | Rota | Objetivo |
 |---|---|---|
@@ -88,11 +95,181 @@ URL base local: `http://localhost:3333`.
 | GET | `/goals/{goalId}/records/{id}` | Buscar um registro da meta |
 | GET | `/goals/{id}/progress?date=AAAA-MM-DD` | Consultar progresso diário |
 
-Todas as rotas listadas estão implementadas. As operações de encerramento, histórico e progresso também preservam os registros e regras descritos no [contrato da API](docs/contrato-da-api.md).
+As três listagens aceitam `page` e `limit` (padrões 1 e 20, máximo de 100). Participantes e metas são ordenados por nome e UUID; registros, por data e UUID. Nos exemplos, as datas são ilustrativas: ao registrar ou consultar, use uma data entre o início da meta e hoje.
 
-As três listagens aceitam `page` e `limit` (padrões 1 e 20, máximo de 100 itens por página) e retornam `data` e `pagination` com os totais.
+### POST /participants
 
-O contrato de erros usa `message` e `metadata.fields`, mantendo o status apenas no HTTP. Essa adaptação foi aprovada pelo professor, conforme informado por Felipe.
+Cadastra um participante. Resposta `201`.
+
+```http
+POST /participants
+Content-Type: application/json
+
+{"name":"Ana Silva","email":"ana@example.com"}
+```
+
+```json
+{"id":"72f43a86-cf1a-4d20-b60a-3a9c92e5d8f1","name":"Ana Silva","email":"ana@example.com"}
+```
+
+### GET /participants
+
+Lista os participantes. Resposta `200`.
+
+```http
+GET /participants?page=1&limit=20
+```
+
+```json
+{"data":[{"id":"72f43a86-cf1a-4d20-b60a-3a9c92e5d8f1","name":"Ana Silva","email":"ana@example.com"}],"pagination":{"page":1,"limit":20,"total":1,"totalPages":1}}
+```
+
+### GET /participants/{id}
+
+Busca um participante. Resposta `200`.
+
+```http
+GET /participants/72f43a86-cf1a-4d20-b60a-3a9c92e5d8f1
+```
+
+```json
+{"id":"72f43a86-cf1a-4d20-b60a-3a9c92e5d8f1","name":"Ana Silva","email":"ana@example.com"}
+```
+
+### POST /goals
+
+Cria uma meta; o início pode ser passado, atual ou futuro. Resposta `201`.
+
+```http
+POST /goals
+Content-Type: application/json
+
+{"participantId":"72f43a86-cf1a-4d20-b60a-3a9c92e5d8f1","name":"Caminhar","dailyTarget":30,"unit":"MINUTES","startDate":"2026-10-09"}
+```
+
+```json
+{"id":"189bc8fc-9e93-4c18-a48e-d11fd7ad4b02","participantId":"72f43a86-cf1a-4d20-b60a-3a9c92e5d8f1","name":"Caminhar","dailyTarget":30,"unit":"MINUTES","startDate":"2026-10-09","closedAt":null}
+```
+
+### GET /participants/{id}/goals
+
+Lista as metas do participante, inclusive encerradas. Resposta `200`.
+
+```http
+GET /participants/72f43a86-cf1a-4d20-b60a-3a9c92e5d8f1/goals?page=1&limit=20
+```
+
+```json
+{"data":[{"id":"189bc8fc-9e93-4c18-a48e-d11fd7ad4b02","participantId":"72f43a86-cf1a-4d20-b60a-3a9c92e5d8f1","name":"Caminhar","dailyTarget":30,"unit":"MINUTES","startDate":"2026-10-09","closedAt":null}],"pagination":{"page":1,"limit":20,"total":1,"totalPages":1}}
+```
+
+### GET /goals/{id}
+
+Busca uma meta. Resposta `200`.
+
+```http
+GET /goals/189bc8fc-9e93-4c18-a48e-d11fd7ad4b02
+```
+
+```json
+{"id":"189bc8fc-9e93-4c18-a48e-d11fd7ad4b02","participantId":"72f43a86-cf1a-4d20-b60a-3a9c92e5d8f1","name":"Caminhar","dailyTarget":30,"unit":"MINUTES","startDate":"2026-10-09","closedAt":null}
+```
+
+### POST /goals/{id}/records
+
+Registra uma prática. Resposta `201`.
+
+```http
+POST /goals/189bc8fc-9e93-4c18-a48e-d11fd7ad4b02/records
+Content-Type: application/json
+
+{"date":"2026-10-09","quantity":15}
+```
+
+```json
+{"id":"90855dc9-f3bc-4f92-aab7-b8b20e8c4cd3","goalId":"189bc8fc-9e93-4c18-a48e-d11fd7ad4b02","date":"2026-10-09","quantity":15}
+```
+
+### GET /goals/{id}/records
+
+Consulta o histórico da meta, inclusive encerrada. Resposta `200`.
+
+```http
+GET /goals/189bc8fc-9e93-4c18-a48e-d11fd7ad4b02/records?page=1&limit=20
+```
+
+```json
+{"data":[{"id":"90855dc9-f3bc-4f92-aab7-b8b20e8c4cd3","goalId":"189bc8fc-9e93-4c18-a48e-d11fd7ad4b02","date":"2026-10-09","quantity":15}],"pagination":{"page":1,"limit":20,"total":1,"totalPages":1}}
+```
+
+### GET /goals/{goalId}/records/{id}
+
+Busca um registro que pertença à meta. Resposta `200`.
+
+```http
+GET /goals/189bc8fc-9e93-4c18-a48e-d11fd7ad4b02/records/90855dc9-f3bc-4f92-aab7-b8b20e8c4cd3
+```
+
+```json
+{"id":"90855dc9-f3bc-4f92-aab7-b8b20e8c4cd3","goalId":"189bc8fc-9e93-4c18-a48e-d11fd7ad4b02","date":"2026-10-09","quantity":15}
+```
+
+### GET /goals/{id}/progress
+
+Soma os registros da data. O exemplo considera registros de 15 e 20 minutos. Resposta `200`.
+
+```http
+GET /goals/189bc8fc-9e93-4c18-a48e-d11fd7ad4b02/progress?date=2026-10-09
+```
+
+```json
+{"goalId":"189bc8fc-9e93-4c18-a48e-d11fd7ad4b02","date":"2026-10-09","unit":"MINUTES","dailyTarget":30,"totalCompleted":35,"completed":true}
+```
+
+### POST /goals/{id}/closure
+
+Encerra a meta, sem corpo de entrada. Resposta `200`.
+
+```http
+POST /goals/189bc8fc-9e93-4c18-a48e-d11fd7ad4b02/closure
+```
+
+```json
+{"id":"189bc8fc-9e93-4c18-a48e-d11fd7ad4b02","participantId":"72f43a86-cf1a-4d20-b60a-3a9c92e5d8f1","name":"Caminhar","dailyTarget":30,"unit":"MINUTES","startDate":"2026-10-09","closedAt":"2026-10-10T15:00:00.000Z"}
+```
+
+## Erros HTTP
+
+O status fica na resposta HTTP e o corpo contém `message` e `metadata.fields`. Essa adaptação do formato foi aprovada pelo professor na Etapa 1, conforme informado por Felipe.
+
+| Situação | Status | `message` |
+|---|---|---|
+| Campo ou parâmetro inválido | 400 | `Campos inválidos.` |
+| E-mail já cadastrado | 400 | `Já existe um participante com este e-mail.` |
+| R2: data anterior ao início | 400 | `A data da prática não pode ser anterior ao início da meta.` |
+| R3: meta encerrada | 400 | `A meta está encerrada e não aceita novos registros.` |
+| R5: meta duplicada | 400 | `Já existe uma meta não encerrada com esse nome e unidade para o participante.` |
+| Participante, meta ou registro inexistente | 404 | `Participante não encontrado.`, `Meta não encontrada.` ou `Registro não encontrado.` |
+| Rota inexistente | 404 | `Rota não encontrada.` |
+| Falha inesperada | 500 | `Erro interno do servidor.` |
+
+Campo inválido (`400`), como `quantity` igual a zero:
+
+```json
+{"message":"Campos inválidos.","metadata":{"fields":[{"field":"quantity","message":"Informe um inteiro positivo."}]}}
+```
+
+Regra de negócio violada (`400`):
+
+```json
+{"message":"A meta está encerrada e não aceita novos registros.","metadata":{"fields":[]}}
+```
+
+Recurso inexistente (`404`):
+
+```json
+{"message":"Meta não encontrada.","metadata":{"fields":[]}}
+```
 
 ## Como executar
 
@@ -108,7 +285,7 @@ pnpm dev
 
 API: `http://localhost:3333`. Swagger UI: `http://localhost:3333/docs/`.
 
-O PostgreSQL usa a porta local `5439` e persiste os dados em um volume Docker. As credenciais de `.env.example` são apenas para desenvolvimento local. `.env` fica fora do Git. Ajuste `DATABASE_URL`, `HOST` e `PORT` se necessário. A API aplica migrations pendentes também ao iniciar; não cria tabelas por outro mecanismo.
+O PostgreSQL usa a porta local `5439` e persiste os dados em um volume Docker. As credenciais de `.env.example` são apenas para desenvolvimento local. Ajuste `DATABASE_URL`, `HOST` e `PORT` se necessário. A API aplica migrations pendentes também ao iniciar; não cria tabelas por outro mecanismo.
 
 Para executar o build:
 
@@ -131,33 +308,34 @@ pnpm openapi
 
 Para alterar o schema: edite os arquivos de `src/infra/db/drizzle/schema/`, execute `pnpm db:generate`, revise o SQL gerado e aplique com `pnpm db:migrate`. Não edite migrations já aplicadas.
 
-### MCP local
+## Carta-desafio: C3 — Segundo Cérebro
 
-Com a API em execução, inicie o servidor como um processo `stdio` a partir da raiz do projeto. Configure `MCP_PARTICIPANT_ID` com o UUID de um participante cadastrado. `MCP_API_URL` é opcional e usa `http://127.0.0.1:3333` por padrão.
+A carta pede um servidor MCP com ao menos uma ferramenta ligada a uma funcionalidade real da API. A implementação fica em `src/infra/mcp/server.ts`, roda como processo `stdio` separado e chama a API por HTTP, reaproveitando as regras existentes.
+
+| Ferramenta | O que faz | Rotas usadas |
+|---|---|---|
+| `buscar_metas` | Busca metas do participante configurado por trecho do nome, ignorando acentos e maiúsculas; omite as encerradas por padrão | `GET /participants/{id}/goals` |
+| `consultar_progresso_diario` | Confere se a meta pertence ao participante e retorna o progresso da data (hoje, se omitida) | `GET /goals/{id}` e `GET /goals/{id}/progress` |
+
+Com a API em execução, prepare o cenário fictício (20 de 30 minutos de caminhada hoje):
 
 ```bash
-MCP_PARTICIPANT_ID='UUID-do-participante' pnpm --silent mcp
+pnpm demo:prepare
 ```
 
-O servidor oferece as ferramentas `buscar_metas` e `consultar_progresso_diario`. O [Plano da Carta C3](docs/implementation/plano-da-carta-mcp.md) descreve o fluxo de demonstração.
+Cada execução cria um participante fictício novo. Coloque no `.env` a linha `MCP_PARTICIPANT_ID=...` exibida pelo comando e inicie o servidor:
 
-### Demonstração da Carta C3 no Codex (issue #29)
+```bash
+pnpm --silent mcp
+```
 
-Siga o [roteiro de demonstração](docs/implementation/demonstracao-carta-c3.md) para preparar dados fictícios, configurar o MCP via stdio, consultar a meta Caminhar no Codex e registrar a evidência real. Com a API em execução, use `node scripts/prepare-mcp-demo.mjs` para preparar e validar o cenário de 20 de 30 minutos.
+`MCP_API_URL` é opcional e usa `http://127.0.0.1:3333` por padrão. Detalhes no [roteiro da demonstração](docs/demonstracao-mcp.md) e no [Plano da Carta](docs/implementation/plano-da-carta-mcp.md). O [roteiro no Codex](docs/implementation/demonstracao-carta-c3.md) descreve a configuração e a captura da evidência, que ainda está pendente (issue #29).
 
-## Integração contínua
+## Estrutura do código
 
-O workflow `.github/workflows/ci.yml` executa em pushes e pull requests para `main` e `develop`, além de permitir execução manual pelo GitHub Actions. Ele instala as dependências pelo lockfile, verifica tipos e lint, aplica migrations, executa testes unitários e de integração com PostgreSQL 17, compila a API e confere se `openapi.json` está atualizado.
+Há um único backend, com código em `src/` e configurações na raiz. As regras ficam em casos de uso no contexto `domain/habits`; controllers e factories em `infra/http`; schemas, mappers e repositórios Drizzle em `infra/db`. Os casos de uso cumprem a responsabilidade dos Services; conforme informado por Felipe, o professor aceitou essa organização na Etapa 1.
 
-O banco do CI é temporário e usa credenciais de teste definidas no workflow. Não é necessário configurar secrets para essas verificações.
-
-## Fluxo de branches
-
-`develop` é a branch padrão. Crie branches de trabalho a partir dela e abra PRs para integrar as alterações. `main` recebe as entregas por PR.
-
-PRs para `main` e `develop` exigem o check `Backend checks` aprovado e a branch de origem atualizada com a branch de destino. As proteções também se aplicam aos administradores; pushes diretos, force pushes e exclusão dessas branches são bloqueados.
-
-`pnpm install` configura o hook de pre-commit de `.githooks/`, que bloqueia commits locais na `main`. Para ativá-lo em um clone já instalado, execute `pnpm run prepare`.
+As tabelas mapeiam as classes e módulos de cada entidade por camada. Os caminhos são relativos a `src/`; testes `.spec.ts` foram omitidos. Controllers são plugins Fastify e factories são funções, não classes.
 
 ### Participante
 
@@ -219,106 +397,32 @@ Os casos de uso recebem o contrato de Repository por construtor e retornam falha
 | DTO de erro e conversão de erros HTTP | schemas Zod — `infra/http/schemas/error.schema.ts`; handler — `infra/http/error-handler.ts` |
 | Composição da aplicação e conexão | `buildApp` — `app.ts`; `getDatabase` — `infra/db/database.ts`; inicialização — `server.ts` |
 | Migration | SQL versionado em `drizzle/0000_keen_hardball.sql` |
+| Servidor MCP (carta C3) | `createMcpServer` — `infra/mcp/server.ts` |
+| Preparação da demonstração | `prepareDemo` — `infra/demo/prepare-demo.ts` |
 
 O caso de uso busca a meta e aplica as regras: meta inexistente (`404`), meta encerrada (R3) e data fora do intervalo entre o início da meta e hoje em `America/Sao_Paulo` (R2), inclusive para metas com início futuro. Os testes fixam a data do sistema para verificar os limites sem depender do dia da execução.
 
 Para garantir R3 também numa corrida com o encerramento, `DrizzlePracticeRecordRepository.create` lê a meta aberta com `SELECT ... FOR SHARE` na mesma transação do `INSERT` e retorna `false` se ela já estiver encerrada, como o cadastro de participantes faz com e-mails duplicados. O encerramento só precisa atualizar `closed_at` com um `UPDATE` na linha da meta. O [manual do registro de prática](docs/implementation/manual-registro-de-pratica.md) explica o fluxo completo.
 
-## Implementação da consulta e listagem de metas (issue #2)
+## Integração contínua
 
-- `GET /goals/{id}` devolve o DTO público, inclusive de metas encerradas ou com início futuro. Meta inexistente retorna `404`.
-- `GET /participants/{id}/goals` verifica se o participante existe (`404`) e lista somente suas metas, incluindo encerradas e futuras. Ordena por nome e UUID crescentes antes de aplicar a paginação.
-- `page` e `limit` seguem os padrões 1 e 20; `limit` permite de 1 a 100. UUIDs, parâmetros inválidos e queries desconhecidas retornam `400`, com `message` e `metadata.fields` e sem status no corpo.
-- A resposta da listagem contém `data` e `pagination` (`page`, `limit`, `total`, `totalPages`). Páginas além da última retornam uma lista vazia e os totais reais. Sem metas, `totalPages` é zero.
-- O Repository Drizzle conta e lê a página na mesma transação somente de leitura com isolamento `repeatable read`, preservando a consistência dos totais. Não foram alterados schemas nem migrations do banco.
-- A entidade, o mapper e o DTO da issue #1 foram reutilizados. Novos casos de uso, factories, controllers e schemas seguem a organização de participantes. As rotas são registradas em `buildApp` e em `openapi.json`.
-- Testes dos casos de uso ficam junto às implementações. Testes HTTP com repositórios em memória estão em `src/infra/http/controllers/goal-queries.controller.spec.ts`; os 22 testes HTTP com PostgreSQL estão em `test/integrations/goal-queries.integration.spec.ts`.
+O workflow `.github/workflows/ci.yml` executa em pushes e pull requests para `main` e `develop`, além de permitir execução manual. Ele instala as dependências pelo lockfile, verifica tipos e lint, aplica migrations, executa testes unitários e de integração com PostgreSQL 17, compila a API e confere se `openapi.json` está atualizado. O banco do CI é temporário e não exige secrets.
 
-### Validação da issue #2
+## Fluxo de branches
 
-- `pnpm typecheck`, `pnpm lint`, `pnpm build` e `pnpm openapi`: aprovados.
-- `pnpm test:unit`: 84 testes aprovados, incluindo consulta/listagem via HTTP com repositórios em memória.
-- No ambiente de edição, `pnpm test:integration` não pôde ser executado por falta de PostgreSQL configurado. A suíte completa passou no CI do PR #17, que disponibiliza PostgreSQL e executa `pnpm test`, typecheck, lint, migrations, build e verificação do OpenAPI.
+Crie branches de trabalho a partir de `develop` e abra PRs para integrar as alterações; `main` recebe as entregas por PR. Em 29/11/2026, a branch padrão no GitHub era `main` e a consulta pública não mostrava proteção de branches.
 
-## Implementação da criação de metas (issue #1)
-
-`POST /goals` segue o contrato da API e a organização de participantes:
-
-- `HabitGoal` em `src/domain/habits/enterprise/entities/habit-goal.ts` herda `Entity`, usa `UniqueEntityID` e mantém alvo e unidade sem setters.
-- `CreateHabitGoalUseCase` verifica o participante, normaliza o nome e aplica R5.
-- `HabitGoalRepository` em `src/domain/habits/application/repositories/habit-goal-repository.ts` oferece `create` e `findById`.
-- `DrizzleHabitGoalRepository` e `DrizzleHabitGoalMapper` fazem a persistência. A criação usa `ON CONFLICT` com o índice parcial `habit_goals_active_unique`, que impede duplicatas e arbitra requisições concorrentes numa única operação.
-- Schema/DTO, controller e factory ficam em `infra/http`. `normalizedName` é interno; o DTO contém apenas `id`, `participantId`, `name`, `dailyTarget`, `unit`, `startDate` e `closedAt`.
-- Corpo e query são estritos. O alvo aceita inteiros de 1 a 2.147.483.647, limite da coluna PostgreSQL existente. Datas válidas no formato `AAAA-MM-DD`, a partir do ano 0001, podem ser passadas, atuais ou futuras.
-- Testes unitários estão junto ao caso de uso e testes HTTP em `test/integrations/habit-goals.integration.spec.ts`.
-
-### Validação desta alteração
-
-- `pnpm typecheck`, `pnpm lint`, `pnpm build` e `pnpm openapi`: aprovados.
-- `pnpm test:unit`: 57 testes aprovados, incluindo testes HTTP com repositórios em memória.
-- No ambiente de edição, os testes de integração não puderam ser executados por falta de PostgreSQL configurado. A suíte completa passou no CI do PR #17, incluindo os testes de integração com PostgreSQL.
-
-Para repetir a validação localmente, siga “Como executar” e rode `pnpm test:integration` com PostgreSQL configurado.
-
-### Contrato disponível para integração com os registros (Renan)
-
-A entidade e o contrato acima são os pontos compartilhados. Para consultar a meta, injete `HabitGoalRepository` no caso de uso dos registros e chame `findById(goalId)`: retorna `HabitGoal | null`, incluindo metas encerradas. `closedAt` permanece `Date | null` no domínio e `isClosed` permanece disponível, conforme a implementação dos registros. O chamador pode consultar `startDate`, `unit`, `dailyTarget` e `closedAt` para aplicar as regras dos registros. IDs são `UniqueEntityID` no domínio; use `.toString()` ao montar DTOs. A factory pode usar `new DrizzleHabitGoalRepository(getDatabase())`.
-
-Nenhum schema ou migration existente foi alterado. Consulta HTTP e encerramento foram implementados nas issues #2 e #3.
-
-## Situação da entrega
-
-| Item | Situação |
-|---|---|
-| Problema, escopo e regras | Documentados |
-| Modelo de domínio e diagrama | Documentados, com campos técnicos propostos |
-| Contrato da API | Documentado, com detalhes técnicos propostos |
-| Divisão de tarefas e roteiro de testes | Documentados |
-| Banco e migrations | Três tabelas criadas, com constraints e chaves estrangeiras |
-| Estrutura do código | Participantes, criação/consulta/encerramento de metas, registros e progresso diário implementados |
-| API simples | Cadastro, listagem paginada e busca de participantes implementados e testados |
-| Regras R1–R5 pela API | R2 e R3 no cadastro de registros; R5 na criação de metas; R1 no encerramento; R4 no progresso diário |
-| Autoavaliação | Ficha criada; conferência acadêmica final pendente |
-
-## Prazos
-
-- **15/10/2026:** entrega de todos os contratos.
-- **22/10/2026:** entrega do projeto completo previsto para esta etapa.
-
-Dias informados pelo grupo; mês e ano considerados pelo contexto do planejamento. Os horários ainda precisam ser confirmados. O enunciado escrito estabelece entrega até o início da Aula 11 e não explicita esses dois marcos.
+`pnpm install` configura o hook de pre-commit de `.githooks/`, que bloqueia commits locais na `main`. Para ativá-lo em um clone já instalado, execute `pnpm run prepare`.
 
 ## Documentação
 
-- [Índice da documentação](docs/README.md).
-- [Vocabulário do domínio](CONTEXT.md).
-- [Planejamento e requisitos](docs/requirements/mvp.md).
-- [Modelo de domínio](docs/modelo-de-dominio.md).
-- [Contrato da API](docs/contrato-da-api.md).
-- [Desenho técnico](docs/architecture/system-design.md).
-- [Plano de implementação](docs/implementation/roadmap.md).
-- [Roteiro de testes](docs/testing/roteiro-de-testes.md).
-- [Autoavaliação](docs/autoavaliacao.md).
+- [Índice da documentação](docs/README.md)
+- [Conferência da entrega N3](docs/entrega-n3.md)
+- [Vocabulário do domínio](CONTEXT.md)
+- [Modelo de domínio](docs/modelo-de-dominio.md)
+- [Contrato da API](docs/contrato-da-api.md)
+- [Plano da Carta C3](docs/implementation/plano-da-carta-mcp.md)
+- [Histórico de implementação](docs/implementation/historico-de-implementacao.md)
+- [Autoavaliação da Etapa 1](docs/autoavaliacao.md)
 
-## Documentos enviados pelo professor
-
-Os arquivos originais foram preservados em `docs/enunciado/`:
-
-- [Enunciado do trabalho](docs/enunciado/README.md).
-- [Critérios de avaliação](docs/enunciado/AVALIACAO.md).
-- [Orientações de arquitetura](docs/enunciado/ARQUITETURA.md).
-
-## Implementação do encerramento de metas (issue #3)
-
-- `POST /goals/{id}/closure` retorna `200` com o DTO da meta. O servidor PostgreSQL determina `closedAt` após obter o bloqueio da linha. Repetições, inclusive concorrentes, mantêm exatamente o primeiro instante.
-- UUID inválido ou parâmetros de consulta retornam `400`; meta inexistente retorna `404`, com `message` e `metadata.fields`.
-- O contrato `HabitGoalRepository.close` encapsula a operação atômica. Caso de uso, factory e controller seguem as camadas existentes. Alvo, unidade e registros históricos são preservados; não foram criadas rotas para editá-los.
-- A transação usa `SELECT ... FOR UPDATE`, incompatível com o `FOR SHARE` já usado pelo cadastro de registros. Uma gravação anterior termina antes do encerramento; uma gravação posterior aguarda e verifica novamente se a meta está aberta.
-- O índice parcial existente permite criar outra meta com o mesmo nome/unidade após encerrar a anterior, inclusive com outro alvo. Nenhum schema ou migration foi alterado.
-- Testes unitários e HTTP em memória acompanham as implementações; `test/integrations/goal-closure.integration.spec.ts` verifica o histórico, concorrência, bloqueios, nova meta e erros no PostgreSQL.
-
-### Validação da issue #3
-
-- `pnpm typecheck`, `pnpm lint`, `pnpm build` e `pnpm openapi`: aprovados.
-- `pnpm test:unit`: 111 testes aprovados, incluindo encerramento e respostas HTTP em memória.
-- No ambiente de edição, os testes de integração não puderam ser executados por falta de PostgreSQL configurado. A suíte completa passou no CI do PR #17, incluindo os testes de encerramento, bloqueios e concorrência com PostgreSQL.
-- Para repetir a validação localmente, siga “Como executar” e rode `pnpm test:integration` com PostgreSQL configurado.
+Documentos do professor: [enunciado do N3](https://github.com/placidodaniel/backend-aulas-satc/blob/main/Projeto%20Final/projeto-final.md) e, da Etapa 1, [enunciado](docs/enunciado/README.md), [critérios](docs/enunciado/AVALIACAO.md) e [arquitetura](docs/enunciado/ARQUITETURA.md).
