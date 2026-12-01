@@ -262,6 +262,79 @@ describe('Participant HTTP API with PostgreSQL', () => {
     })
   })
 
+  it.each([
+    ['sortBy=name&direction=desc', ['Zoe', 'Ana', 'Ana']],
+    [
+      'sortBy=email',
+      ['ana1@example.com', 'ana2@example.com', 'zoe@example.com'],
+    ],
+    [
+      'sortBy=email&direction=desc',
+      ['zoe@example.com', 'ana2@example.com', 'ana1@example.com'],
+    ],
+  ])('sorts by the chosen field and direction: %s', async (query, expected) => {
+    await testDatabase.database.db.insert(participants).values([
+      {
+        id: '00000000-0000-4000-8000-000000000003',
+        name: 'Zoe',
+        email: 'zoe@example.com',
+      },
+      {
+        id: '00000000-0000-4000-8000-000000000002',
+        name: 'Ana',
+        email: 'ana2@example.com',
+      },
+      {
+        id: '00000000-0000-4000-8000-000000000001',
+        name: 'Ana',
+        email: 'ana1@example.com',
+      },
+    ])
+    const response = await app.inject(`/participants?${query}`)
+    expect(response.statusCode).toBe(200)
+    const data = response.json().data
+    expect(
+      data.map((item: { name: string; email: string }) =>
+        query.includes('sortBy=email') ? item.email : item.name,
+      ),
+    ).toEqual(expected)
+  })
+
+  it('keeps the UUID ascending as tie-break when sorting descending', async () => {
+    await testDatabase.database.db.insert(participants).values([
+      {
+        id: '00000000-0000-4000-8000-000000000002',
+        name: 'Ana',
+        email: 'b@example.com',
+      },
+      {
+        id: '00000000-0000-4000-8000-000000000001',
+        name: 'Ana',
+        email: 'a@example.com',
+      },
+    ])
+    const response = await app.inject('/participants?direction=desc')
+    expect(response.json().data.map((item: { id: string }) => item.id)).toEqual(
+      [
+        '00000000-0000-4000-8000-000000000001',
+        '00000000-0000-4000-8000-000000000002',
+      ],
+    )
+  })
+
+  it.each([
+    'sortBy=id',
+    'sortBy=',
+    'sortBy=NAME',
+    'direction=up',
+    'direction=',
+    'sortBy=name&direction=DESC',
+  ])('rejects invalid sorting: %s', async (query) => {
+    const response = await app.inject(`/participants?${query}`)
+    expect(response.statusCode).toBe(400)
+    expect(response.json().metadata.fields.length).toBeGreaterThan(0)
+  })
+
   it('returns default pagination with zero totalPages for an empty database', async () => {
     const response = await app.inject({ method: 'GET', url: '/participants' })
 

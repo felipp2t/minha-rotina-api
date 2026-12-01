@@ -42,6 +42,8 @@ describe('Get practice records', () => {
       goalId: goal.id.toString(),
       page: 1,
       limit: 2,
+      sortBy: 'date',
+      direction: 'asc',
     })
 
     expect(result.isRight()).toBe(true)
@@ -66,6 +68,8 @@ describe('Get practice records', () => {
       goalId: goal.id.toString(),
       page: 3,
       limit: 20,
+      sortBy: 'date',
+      direction: 'asc',
     })
 
     expect(result.value).toEqual({
@@ -81,6 +85,8 @@ describe('Get practice records', () => {
       goalId: goal.id.toString(),
       page: 1,
       limit: 20,
+      sortBy: 'date',
+      direction: 'asc',
     })
 
     expect(result.value).toEqual({
@@ -97,6 +103,8 @@ describe('Get practice records', () => {
       goalId: goal.id.toString(),
       page: 1,
       limit: 20,
+      sortBy: 'date',
+      direction: 'asc',
     })
 
     expect(result.isRight()).toBe(true)
@@ -109,6 +117,8 @@ describe('Get practice records', () => {
       goalId: new UniqueEntityID().toString(),
       page: 1,
       limit: 20,
+      sortBy: 'date',
+      direction: 'asc',
     })
 
     expect(result.value).toBeInstanceOf(HabitGoalNotFoundError)

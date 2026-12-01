@@ -1,7 +1,8 @@
-import { asc, count, eq } from 'drizzle-orm'
+import { asc, count, desc, eq } from 'drizzle-orm'
 import type {
-  PaginationInput,
   ParticipantRepository,
+  ParticipantSortField,
+  SortedPaginationInput,
 } from '../../../../domain/habits/application/repositories/participant-repository.js'
 import type { Participant } from '../../../../domain/habits/enterprise/entities/participant.js'
 import type { Database } from '../../database.js'
@@ -38,7 +39,13 @@ export class DrizzleParticipantRepository implements ParticipantRepository {
     return row ? DrizzleParticipantMapper.toDomain(row) : null
   }
 
-  findAll({ page, limit }: PaginationInput) {
+  findAll({
+    page,
+    limit,
+    sortBy,
+    direction,
+  }: SortedPaginationInput<ParticipantSortField>) {
+    const order = direction === 'desc' ? desc : asc
     return this.database.db.transaction(
       async (transaction) => {
         const [result] = await transaction
@@ -47,7 +54,7 @@ export class DrizzleParticipantRepository implements ParticipantRepository {
         const rows = await transaction
           .select()
           .from(participants)
-          .orderBy(asc(participants.name), asc(participants.id))
+          .orderBy(order(participants[sortBy]), asc(participants.id))
           .limit(limit)
           .offset((page - 1) * limit)
         return {

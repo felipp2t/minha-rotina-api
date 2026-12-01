@@ -1,6 +1,9 @@
-import { and, asc, count, eq, isNull, sql } from 'drizzle-orm'
-import type { PaginationInput } from '../../../../domain/habits/application/repositories/participant-repository.js'
-import type { PracticeRecordRepository } from '../../../../domain/habits/application/repositories/practice-record-repository.js'
+import { and, asc, count, desc, eq, isNull, sql } from 'drizzle-orm'
+import type { SortedPaginationInput } from '../../../../domain/habits/application/repositories/participant-repository.js'
+import type {
+  PracticeRecordRepository,
+  PracticeRecordSortField,
+} from '../../../../domain/habits/application/repositories/practice-record-repository.js'
 import type { PracticeRecord } from '../../../../domain/habits/enterprise/entities/practice-record.js'
 import type { Database } from '../../database.js'
 import { DrizzlePracticeRecordMapper } from '../mappers/drizzle-practice-record-mapper.js'
@@ -36,7 +39,16 @@ export class DrizzlePracticeRecordRepository
     })
   }
 
-  findManyByGoalId(goalId: string, { page, limit }: PaginationInput) {
+  findManyByGoalId(
+    goalId: string,
+    {
+      page,
+      limit,
+      sortBy,
+      direction,
+    }: SortedPaginationInput<PracticeRecordSortField>,
+  ) {
+    const order = direction === 'desc' ? desc : asc
     return this.database.db.transaction(
       async (transaction) => {
         const [result] = await transaction
@@ -47,7 +59,7 @@ export class DrizzlePracticeRecordRepository
           .select()
           .from(practiceRecords)
           .where(eq(practiceRecords.goalId, goalId))
-          .orderBy(asc(practiceRecords.date), asc(practiceRecords.id))
+          .orderBy(order(practiceRecords[sortBy]), asc(practiceRecords.id))
           .limit(limit)
           .offset((page - 1) * limit)
         return {

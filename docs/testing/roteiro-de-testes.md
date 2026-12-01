@@ -11,6 +11,7 @@ Usar Swagger UI ou Postman e datas calculadas em `America/Sao_Paulo`. Nos testes
 | Listar participantes e metas com nomes repetidos | Ordem crescente por nome e desempate por UUID |
 | Listar registros de datas distintas ou da mesma data | Ordem crescente por data e desempate por UUID |
 | Listar sem parâmetros de paginação | Página 1, limite 20, resposta com `data` e `pagination` |
+| Listar com `sortBy` e `direction` válidos, inválidos ou combinados com paginação | Ordem escolhida com UUID crescente como desempate; campo ou direção inválidos retornam `400` |
 | Consultar páginas consecutivas de uma listagem sem alterações nos dados | Ordenação preservada, sem repetir ou omitir itens; totais da listagem completos |
 | Informar `limit=1` ou `limit=100` | Aceito |
 | Informar `page` zero, negativo, fracionado ou não numérico | `400`, erro no campo `page` |
