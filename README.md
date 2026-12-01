@@ -58,7 +58,7 @@ Convenção: código, campos JSON, rotas e identificadores de banco em inglês; 
 ## Limitações
 
 - Não há atualização (`update`) nem exclusão (`delete`) das entidades. Metas são encerradas, preservando o histórico. A aceitação desse contrato diante do requisito de CRUD por entidade **ainda não foi validada com o professor para o N3**.
-- As listagens têm paginação e ordenação escolhida pelo cliente; não há filtros de busca.
+- As listagens têm paginação e ordenação e filtros de busca opcionais; a busca por texto não ignora acentos.
 - Não há lista geral de metas nem de registros: as metas são listadas por participante e os registros por meta.
 - O `.env` versionado contém somente valores de desenvolvimento local. Valores próprios ou sensíveis devem ir em `.env.local`, ignorado pelo Git.
 - O Docker Compose sobe somente o PostgreSQL; a API roda com pnpm.
@@ -95,7 +95,9 @@ URL base local: `http://localhost:3333`. A documentação interativa fica em `/d
 | GET | `/goals/{goalId}/records/{id}` | Buscar um registro da meta |
 | GET | `/goals/{id}/progress?date=AAAA-MM-DD` | Consultar progresso diário |
 
-As três listagens aceitam `page` e `limit` (padrões 1 e 20, máximo de 100). A ordenação usa `sortBy` e `direction` (`asc` ou `desc`, padrão `asc`), com UUID crescente como desempate: participantes aceitam `name` (padrão) e `email`; metas, `name` (padrão), `startDate` e `dailyTarget`; registros, `date` (padrão) e `quantity`. Valores inválidos retornam `400`. Exemplo: `GET /participants?sortBy=email&direction=desc`. Nos exemplos, as datas são ilustrativas: ao registrar ou consultar, use uma data entre o início da meta e hoje.
+As três listagens aceitam `page` e `limit` (padrões 1 e 20, máximo de 100). A ordenação usa `sortBy` e `direction` (`asc` ou `desc`, padrão `asc`), com UUID crescente como desempate: participantes aceitam `name` (padrão) e `email`; metas, `name` (padrão), `startDate` e `dailyTarget`; registros, `date` (padrão) e `quantity`. Valores inválidos retornam `400`. Exemplo: `GET /participants?sortBy=email&direction=desc`.
+
+Filtros opcionais, aplicados antes da paginação (`total` e `totalPages` contam só as correspondências) e combináveis entre si (todos precisam valer) e com `sortBy`/`direction`: participantes aceitam `name` e `email`; metas, `name`, `unit` (`ML`, `MINUTES` ou `REPETITIONS`) e `status` (`ACTIVE`, não encerrada, inclusive com início futuro, ou `CLOSED`); registros, `from` e `to` (`AAAA-MM-DD`, ambos inclusivos, sobre a data do registro). `name` e `email` casam por trecho, sem diferenciar maiúsculas e minúsculas, após remover espaços nas extremidades; `%` e `_` valem como texto comum. Texto vazio, data inválida, `unit`/`status` fora da lista ou `from` posterior a `to` retornam `400`. Exemplo: `GET /goals/{id}/records?from=2026-10-01&to=2026-10-31`. Nos exemplos, as datas são ilustrativas: ao registrar ou consultar, use uma data entre o início da meta e hoje.
 
 ### POST /participants
 

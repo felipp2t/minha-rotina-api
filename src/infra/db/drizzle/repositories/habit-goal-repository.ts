@@ -1,11 +1,21 @@
-import { asc, count, desc, eq, sql } from 'drizzle-orm'
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  ilike,
+  isNotNull,
+  isNull,
+  sql,
+} from 'drizzle-orm'
 import type {
+  HabitGoalListInput,
   HabitGoalRepository,
-  HabitGoalSortField,
 } from '../../../../domain/habits/application/repositories/habit-goal-repository.js'
-import type { SortedPaginationInput } from '../../../../domain/habits/application/repositories/participant-repository.js'
 import type { HabitGoal } from '../../../../domain/habits/enterprise/entities/habit-goal.js'
 import type { Database } from '../../database.js'
+import { containsPattern } from '../contains-pattern.js'
 import { DrizzleHabitGoalMapper } from '../mappers/drizzle-habit-goal-mapper.js'
 import { habitGoals } from '../schema/habit-goals.js'
 
@@ -51,17 +61,23 @@ export class DrizzleHabitGoalRepository implements HabitGoalRepository {
 
   findByParticipantId(
     participantId: string,
-    {
-      page,
-      limit,
-      sortBy,
-      direction,
-    }: SortedPaginationInput<HabitGoalSortField>,
+    { page, limit, sortBy, direction, name, unit, status }: HabitGoalListInput,
   ) {
     const order = direction === 'desc' ? desc : asc
     return this.database.db.transaction(
       async (transaction) => {
-        const filter = eq(habitGoals.participantId, participantId)
+        const filter = and(
+          eq(habitGoals.participantId, participantId),
+          name === undefined
+            ? undefined
+            : ilike(habitGoals.name, containsPattern(name)),
+          unit === undefined ? undefined : eq(habitGoals.unit, unit),
+          status === undefined
+            ? undefined
+            : status === 'CLOSED'
+              ? isNotNull(habitGoals.closedAt)
+              : isNull(habitGoals.closedAt),
+        )
         const [result] = await transaction
           .select({ total: count() })
           .from(habitGoals)

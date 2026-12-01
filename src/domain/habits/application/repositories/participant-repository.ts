@@ -20,11 +20,17 @@ export interface SortedPaginationInput<Field extends string>
 
 export type ParticipantSortField = 'name' | 'email'
 
+export interface ParticipantFilters {
+  name?: string | undefined
+  email?: string | undefined
+}
+
+export type ParticipantListInput = SortedPaginationInput<ParticipantSortField> &
+  ParticipantFilters
+
 export abstract class ParticipantRepository {
   abstract create(participant: Participant): Promise<boolean>
   abstract findByEmail(email: string): Promise<Participant | null>
   abstract findById(id: string): Promise<Participant | null>
-  abstract findAll(
-    input: SortedPaginationInput<ParticipantSortField>,
-  ): Promise<ParticipantPage>
+  abstract findAll(input: ParticipantListInput): Promise<ParticipantPage>
 }

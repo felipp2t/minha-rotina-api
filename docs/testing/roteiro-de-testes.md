@@ -12,6 +12,10 @@ Usar Swagger UI ou Postman e datas calculadas em `America/Sao_Paulo`. Nos testes
 | Listar registros de datas distintas ou da mesma data | Ordem crescente por data e desempate por UUID |
 | Listar sem parâmetros de paginação | Página 1, limite 20, resposta com `data` e `pagination` |
 | Listar com `sortBy` e `direction` válidos, inválidos ou combinados com paginação | Ordem escolhida com UUID crescente como desempate; campo ou direção inválidos retornam `400` |
+| Listar participantes com `name` ou `email` parciais, em qualquer caixa | Só os que contêm o trecho; `total` e `totalPages` refletem o filtro |
+| Listar metas com `name`, `unit` e `status` (`ACTIVE` ou `CLOSED`), isolados ou combinados | Só as que atendem a todos; metas de outros participantes não aparecem |
+| Listar registros com `from` e/ou `to` | Intervalo inclusivo; `from` posterior a `to` retorna `400` |
+| Informar filtro vazio, `unit`/`status` fora da lista ou data inválida | `400` com o campo em `metadata.fields` |
 | Consultar páginas consecutivas de uma listagem sem alterações nos dados | Ordenação preservada, sem repetir ou omitir itens; totais da listagem completos |
 | Informar `limit=1` ou `limit=100` | Aceito |
 | Informar `page` zero, negativo, fracionado ou não numérico | `400`, erro no campo `page` |
