@@ -329,7 +329,7 @@ Cada execução cria um participante fictício novo. Coloque no `.env` a linha `
 pnpm --silent mcp
 ```
 
-`MCP_API_URL` é opcional e usa `http://127.0.0.1:3333` por padrão. Detalhes no [roteiro da demonstração](docs/demonstracao-mcp.md) e no [Plano da Carta](docs/implementation/plano-da-carta-mcp.md). A evidência de um agente chamando as ferramentas ainda está pendente (issue #29).
+`MCP_API_URL` é opcional e usa `http://127.0.0.1:3333` por padrão. Detalhes no [roteiro da demonstração](docs/demonstracao-mcp.md) e no [Plano da Carta](docs/implementation/plano-da-carta-mcp.md). O [roteiro no Codex](docs/implementation/demonstracao-carta-c3.md) descreve a configuração e a captura da evidência, que ainda está pendente (issue #29).
 
 ## Estrutura do código
 
