@@ -4,15 +4,13 @@ Conferência de 29/11/2026 do backend contra o [enunciado do N3](https://github.
 
 ## Validação com o professor
 
-**Situação: pendente.** Nenhuma resposta sobre o N3 foi registrada. A aprovação da Etapa 1 informada por Felipe trata da organização em casos de uso e do formato de erro, não do requisito de CRUD.
-
-Pergunta sugerida:
-
-> Professor, o enunciado do N3 pede CRUD (`getOne`, `getAll`, `create`, `update`, `delete`) em cada entidade. No Minha Rotina, as regras preservam o histórico: alvo e unidade de uma meta não mudam, metas são encerradas em vez de excluídas e não há edição nem exclusão de registros. Participantes também não têm edição nem exclusão. Esse contrato é aceito? Se não for, quais operações precisamos acrescentar?
+**Situação: contrato atual aceito, conforme informado por Felipe.** Felipe informou ter conversado com o professor, que aceitou o contrato atual da API, sem `update` nem `delete`. A informação vem do relato de Felipe: data, forma da conversa e palavras do professor não foram registradas e não há evidência escrita no repositório. A aprovação da Etapa 1 continua tratando apenas da organização em casos de uso e do formato de erro.
 
 | Data | Quem consultou | Resposta do professor | Decisão do grupo |
 |---|---|---|---|
-| _a preencher_ | _a preencher_ | _a preencher_ | _a preencher_ |
+| Não informada | Felipe | Aceitou o contrato atual, sem `update` nem `delete`, conforme informado por Felipe | Manter o contrato atual; a condição para implementar `update`/`delete` não ocorreu |
+
+Como o contrato atual foi aceito, as operações `update` e `delete` **não serão implementadas**, e as regras R1 e R3 seguem preservadas. A decisão só muda se o professor pedir essas operações.
 
 ## Requisitos obrigatórios
 
@@ -20,7 +18,7 @@ Pergunta sugerida:
 |---|---|---|
 | Camadas Controller → Service → Repository | Atende, com equivalência | `infra/http/controllers`, casos de uso em `domain/habits/application/use-cases`, contratos em `repositories` e implementações Drizzle |
 | 3 entidades, com relacionamentos | Atende, com equivalência | `participants` 1:N `habit_goals` 1:N `practice_records`, com chaves estrangeiras nos schemas Drizzle no lugar de `@OneToMany` |
-| Service com CRUD por entidade | **Parcial** | Há criação, busca e listagem; metas têm encerramento. Não há `update` nem `delete`. Depende da validação acima |
+| Service com CRUD por entidade | Atende, com equivalência aceita | Há criação, busca e listagem; metas têm encerramento. Não há `update` nem `delete`, e o professor aceitou o contrato atual, conforme informado por Felipe (seção acima) |
 | DTOs de entrada e saída | Atende | Schemas Zod em `infra/http/schemas` e funções `to...Dto` |
 | Validação e tratamento de erros | Atende, com equivalência | Zod valida a entrada; `error-handler.ts` trata validação e falhas inesperadas; controllers convertem as falhas de negócio dos casos de uso em `400` ou `404` |
 | Paginação no `GET` de listagem | Atende | `page` e `limit` nas três listagens |
@@ -66,6 +64,6 @@ Lacunas que precisam de implementação ou decisão, abertas em 01/12/2026:
 
 | Lacuna | Issue |
 |---|---|
-| CRUD exigido pelo N3 (depende da resposta do professor) | [#35](https://github.com/felipp2t/minha-rotina-api/issues/35) |
+| CRUD exigido pelo N3 | [#35](https://github.com/felipp2t/minha-rotina-api/issues/35): contrato atual aceito pelo professor, conforme informado por Felipe; sem implementação de `update`/`delete` |
 | Estatísticas por período para a Visualização de Dados (recomendada) | [#39](https://github.com/felipp2t/minha-rotina-api/issues/39): `GET /goals/{id}/statistics` implementada |
 | Evidência do MCP no Codex | [#29](https://github.com/felipp2t/minha-rotina-api/issues/29) |
