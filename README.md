@@ -2,7 +2,7 @@
 
 Backend para acompanhamento de hábitos saudáveis, desenvolvido na disciplina de Backend (Engenharia de Software), no tema **Saúde e Bem-Estar**.
 
-**Status:** as rotas de participantes, metas, registros de prática, histórico e progresso diário e o servidor MCP local estão implementados. As pendências do N3 estão na evidência do MCP (issue #29), em [Limitações](#limitações) e na [conferência da entrega N3](docs/entrega-n3.md).
+**Status:** as rotas de participantes, metas, registros de prática, histórico e progresso diário e o servidor MCP local estão implementados. Também estão implementados filtros, ordenação e estatísticas por período. A única pendência registrada do N3 é a evidência da execução do MCP no Codex; veja [Limitações](#limitações) e a [conferência da entrega N3](docs/entrega-n3.md).
 
 ## Descrição do projeto e integrantes
 
@@ -64,7 +64,7 @@ Convenção: código, campos JSON, rotas e identificadores de banco em inglês; 
 - O Docker Compose sobe somente o PostgreSQL; a API roda com pnpm.
 - As estatísticas cobrem uma meta por vez: progresso de um dia e totais por período (até 366 dias). Não há agregação entre metas nem dashboard.
 - Não há autenticação: quem acessa a API pode consultar qualquer participante. A restrição a um participante existe somente no servidor MCP.
-- O MCP é local, somente de leitura e a demonstração no Codex ainda não foi registrada (issue #29).
+- O MCP é local, somente de leitura e o roteiro da demonstração no Codex está pronto, mas a evidência da execução (print, vídeo ou log) não está registrada no repositório nem na issue #29.
 - Frontend e notificações ficam fora do escopo.
 
 ## Entidades
@@ -343,7 +343,7 @@ Cada execução cria um participante fictício novo. Coloque no `.env.local` (n�
 pnpm --silent mcp
 ```
 
-`MCP_API_URL` é opcional e usa `http://127.0.0.1:3333` por padrão. Detalhes no [roteiro da demonstração](docs/demonstracao-mcp.md) e no [Plano da Carta](docs/implementation/plano-da-carta-mcp.md). O [roteiro no Codex](docs/implementation/demonstracao-carta-c3.md) descreve a configuração e a captura da evidência, que ainda está pendente (issue #29).
+`MCP_API_URL` é opcional e usa `http://127.0.0.1:3333` por padrão. Detalhes no [roteiro da demonstração](docs/demonstracao-mcp.md) e no [Plano da Carta](docs/implementation/plano-da-carta-mcp.md). O [roteiro no Codex](docs/implementation/demonstracao-carta-c3.md) descreve a configuração e a captura da evidência, que ainda não foi registrada (issue #29, fechada sem anexo).
 
 ## Estrutura do código
 

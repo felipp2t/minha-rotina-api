@@ -25,7 +25,7 @@ Como o contrato atual foi aceito, as operações `update` e `delete` **não ser�
 | Ordenação no `GET` de listagem | Atende | `sortBy` e `direction` nas três listagens, com a ordem anterior como padrão e UUID como desempate |
 | Filtros de busca no `GET` de listagem | Atende | Participantes: `name`, `email`; metas: `name`, `unit`, `status`; registros: `from`, `to`. Aplicados antes da paginação, com totais coerentes ([contrato](contrato-da-api.md)) |
 | PostgreSQL pelo Docker Compose | Atende | `docker-compose.yml` e migrations em `drizzle/` |
-| Swagger/OpenAPI | Atende | Swagger UI em `/docs/` e `openapi.json` com as 11 rotas, conferido no CI |
+| Swagger/OpenAPI | Atende | Swagger UI em `/docs/` e `openapi.json` com as 12 operações (inclui `GET /goals/{id}/statistics`), conferido no CI |
 | `.env` commitado | Atende | `.env` versionado só com valores locais de desenvolvimento (iguais aos do `docker-compose.yml`); variantes `.env.*` ficam no `.gitignore` |
 | README com tema, integrantes, entidades, rotas, erros e execução | Atende | [README](../README.md) |
 | Repositório público e clonável | Público confirmado | Visibilidade pública na API do GitHub. O `.env` já vem no clone, então não há configuração extra além de Docker, pnpm e Node.js |
@@ -50,20 +50,26 @@ Como o contrato atual foi aceito, as operações `update` e `delete` **não ser�
 |---|---|
 | Servidor MCP com ferramenta ligada à API | Atende: `infra/mcp/server.ts` |
 | Descrição clara das ferramentas | Atende: `buscar_metas` e `consultar_progresso_diario` |
-| Evidência de um agente chamando a ferramenta | **Pendente:** issue #29 |
+| Roteiro e preparação da demonstração | Atende: [roteiro no Codex](./implementation/demonstracao-carta-c3.md), [preparação](./demonstracao-mcp.md) e `pnpm demo:prepare` (PR #34) |
+| Evidência de um agente chamando a ferramenta | **Não registrada no repositório:** a issue #29 foi encerrada em 01/12/2026 pelo PR #34 (roteiro), sem comentários, print, vídeo ou log anexados e sem arquivo de evidência versionado. Anexar a captura da sessão real à issue ou ao repositório quando existir |
 
 O [Plano da Carta](./implementation/plano-da-carta-mcp.md) está registrado no repositório.
 
 ## Verificação local
 
-Em 29/11/2026, no Windows com Node.js 24: `pnpm typecheck`, Biome (com finais de linha CRLF do checkout), `pnpm test:unit` (124 testes) e `pnpm build` passaram. Os testes de integração, a execução pelo Docker Compose e `pnpm demo:prepare` contra o PostgreSQL **não foram executados**, pois não havia banco disponível no ambiente.
+Registro de 29/11/2026, mantido como histórico: no Windows com Node.js 24: `pnpm typecheck`, Biome (com finais de linha CRLF do checkout), `pnpm test:unit` (124 testes) e `pnpm build` passaram. Os testes de integração, a execução pelo Docker Compose e `pnpm demo:prepare` contra o PostgreSQL **não foram executados**, pois não havia banco disponível no ambiente.
 
-## Issues abertas
+Reverificação em 01/12/2026, no Linux com Node.js e pnpm 11, sobre o `develop` em `3023bf1`, com PostgreSQL 17 do Docker Compose na porta 5439: `pnpm typecheck`, `pnpm lint` (Biome), `pnpm test:unit` (130 testes), `pnpm test:integration` (244 testes, em bancos temporários) e `pnpm build` passaram.
 
-Lacunas que precisam de implementação ou decisão, abertas em 01/12/2026:
+## Issues das lacunas
 
-| Lacuna | Issue |
+Lacunas encontradas na conferência, abertas em 01/12/2026. Todas estão fechadas; a coluna de situação resume o que a entrega registra:
+
+| Lacuna | Issue e situação |
 |---|---|
 | CRUD exigido pelo N3 | [#35](https://github.com/felipp2t/minha-rotina-api/issues/35): contrato atual aceito pelo professor, conforme informado por Felipe; sem implementação de `update`/`delete` |
+| Filtros de busca nas listagens | [#36](https://github.com/felipp2t/minha-rotina-api/issues/36): implementados |
+| Escolha da ordenação nas listagens | [#37](https://github.com/felipp2t/minha-rotina-api/issues/37): implementada |
+| `.env` de desenvolvimento versionado | [#38](https://github.com/felipp2t/minha-rotina-api/issues/38): versionado |
 | Estatísticas por período para a Visualização de Dados (recomendada) | [#39](https://github.com/felipp2t/minha-rotina-api/issues/39): `GET /goals/{id}/statistics` implementada |
-| Evidência do MCP no Codex | [#29](https://github.com/felipp2t/minha-rotina-api/issues/29) |
+| Evidência do MCP no Codex | [#29](https://github.com/felipp2t/minha-rotina-api/issues/29): fechada com o roteiro; a evidência da execução no Codex não está registrada (ver Carta C3) |
