@@ -1,10 +1,9 @@
 import type {
+  ParticipantListInput,
   ParticipantRepository,
-  ParticipantSortField,
-  SortedPaginationInput,
 } from '../../src/domain/habits/application/repositories/participant-repository.js'
 import type { Participant } from '../../src/domain/habits/enterprise/entities/participant.js'
-import { compareSorted } from './compare-sorted.js'
+import { compareSorted, contains } from './compare-sorted.js'
 
 // Provides participant persistence for unit tests without PostgreSQL.
 export class InMemoryParticipantRepository implements ParticipantRepository {
@@ -31,10 +30,16 @@ export class InMemoryParticipantRepository implements ParticipantRepository {
     limit,
     sortBy,
     direction,
-  }: SortedPaginationInput<ParticipantSortField>) {
-    const ordered = [...this.items].sort((a, b) =>
-      compareSorted(a, b, (item) => item[sortBy], direction),
-    )
+    name,
+    email,
+  }: ParticipantListInput) {
+    const ordered = this.items
+      .filter(
+        (item) =>
+          (name === undefined || contains(item.name, name)) &&
+          (email === undefined || contains(item.email, email)),
+      )
+      .sort((a, b) => compareSorted(a, b, (item) => item[sortBy], direction))
     return Promise.resolve({
       participants: ordered.slice((page - 1) * limit, page * limit),
       total: ordered.length,

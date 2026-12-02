@@ -233,4 +233,78 @@ describe('Goal queries HTTP API with PostgreSQL', () => {
       expect(JSON.stringify(operation)).not.toContain('normalizedName')
     }
   })
+
+  describe('filters', () => {
+    const list = async (query: string) => {
+      const response = await app.inject(`${listUrl()}?${query}`)
+      expect(response.statusCode).toBe(200)
+      return response.json<{
+        data: HabitGoalDto[]
+        pagination: { total: number; totalPages: number }
+      }>()
+    }
+    const seed = async () => {
+      const water = await createGoal({ name: 'Drink Water', unit: 'ML' })
+      const walk = await createGoal({ name: 'Walk', unit: 'MINUTES' })
+      const waterOld = await createGoal({
+        name: 'Drink water',
+        unit: 'REPETITIONS',
+      })
+      await testDatabase.database.db
+        .update(habitGoals)
+        .set({ closedAt: '2026-10-10T15:00:00Z' })
+        .where(eq(habitGoals.id, waterOld.id))
+      return { water, walk, waterOld }
+    }
+
+    it('filters by name, unit and status (all must match)', async () => {
+      const { water, walk, waterOld } = await seed()
+      const ids = async (query: string) =>
+        (await list(query)).data.map((goal) => goal.id).sort()
+      expect(await ids('name=WATER')).toEqual([water.id, waterOld.id].sort())
+      expect(await ids('unit=MINUTES')).toEqual([walk.id])
+      expect(await ids('status=CLOSED')).toEqual([waterOld.id])
+      expect(await ids('status=ACTIVE')).toEqual([water.id, walk.id].sort())
+      expect(await ids('name=water&status=ACTIVE')).toEqual([water.id])
+      expect(await ids('name=water&unit=MINUTES')).toEqual([])
+    })
+
+    it('applies filters before sorting and pagination, with coherent totals', async () => {
+      await seed()
+      const first = await list('name=water&limit=1&sortBy=name&direction=desc')
+      expect(first.data).toHaveLength(1)
+      expect(first.pagination).toMatchObject({ total: 2, totalPages: 2 })
+      const empty = await list('status=CLOSED&unit=ML')
+      expect(empty).toMatchObject({
+        data: [],
+        pagination: { total: 0, totalPages: 0 },
+      })
+    })
+
+    it('does not leak goals of other participants', async () => {
+      await seed()
+      const other = await app.inject({
+        method: 'POST',
+        url: '/participants',
+        payload: { name: 'Bia', email: 'bia@example.com' },
+      })
+      const response = await app.inject(
+        `/participants/${other.json().id}/goals?name=water`,
+      )
+      expect(response.json().pagination.total).toBe(0)
+    })
+
+    it.each([
+      'unit=KG',
+      'unit=ml',
+      'status=OPEN',
+      'status=',
+      'name=',
+      'name=%20',
+    ])('rejects invalid filter: %s', async (query) => {
+      const response = await app.inject(`${listUrl()}?${query}`)
+      expect(response.statusCode).toBe(400)
+      expect(response.json().metadata.fields.length).toBeGreaterThan(0)
+    })
+  })
 })

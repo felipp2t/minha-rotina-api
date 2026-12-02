@@ -452,4 +452,94 @@ describe('Participant HTTP API with PostgreSQL', () => {
       ),
     ).rejects.toThrow()
   })
+
+  describe('filters', () => {
+    const seed = () =>
+      testDatabase.database.db.insert(participants).values([
+        {
+          id: '00000000-0000-4000-8000-000000000001',
+          name: 'Ana Silva',
+          email: 'ana@example.com',
+        },
+        {
+          id: '00000000-0000-4000-8000-000000000002',
+          name: 'Joana Souza',
+          email: 'joana@corp.example',
+        },
+        {
+          id: '00000000-0000-4000-8000-000000000003',
+          name: '100% Bruno',
+          email: 'bruno_x@example.com',
+        },
+      ])
+    const names = async (query: string) => {
+      const response = await app.inject(`/participants?${query}`)
+      expect(response.statusCode).toBe(200)
+      return response.json()
+    }
+
+    it.each([
+      ['name=ana', ['Ana Silva', 'Joana Souza']],
+      ['name=%20SILVA%20', ['Ana Silva']],
+      ['email=CORP', ['Joana Souza']],
+      ['name=ana&email=example.com', ['Ana Silva']],
+      ['name=zzz', []],
+    ])('matches case-insensitive substrings: %s', async (query, expected) => {
+      await seed()
+      const body = await names(query)
+      expect(body.data.map((item: { name: string }) => item.name)).toEqual(
+        expected,
+      )
+      expect(body.pagination.total).toBe(expected.length)
+    })
+
+    it.each([
+      ['name=%25', ['100% Bruno']],
+      ['email=_x', ['100% Bruno']],
+      ['name=%5C', []],
+    ])('treats LIKE wildcards literally: %s', async (query, expected) => {
+      await seed()
+      const body = await names(query)
+      expect(body.data.map((item: { name: string }) => item.name)).toEqual(
+        expected,
+      )
+    })
+
+    it('filters before paginating and sorting, with coherent totals', async () => {
+      await seed()
+      const first = await names('name=ana&limit=1&sortBy=name&direction=desc')
+      expect(first.data.map((item: { name: string }) => item.name)).toEqual([
+        'Joana Souza',
+      ])
+      expect(first.pagination).toEqual({
+        page: 1,
+        limit: 1,
+        total: 2,
+        totalPages: 2,
+      })
+      const second = await names(
+        'name=ana&limit=1&page=2&sortBy=name&direction=desc',
+      )
+      expect(second.data.map((item: { name: string }) => item.name)).toEqual([
+        'Ana Silva',
+      ])
+      const beyond = await names('name=ana&limit=1&page=9')
+      expect(beyond).toEqual({
+        data: [],
+        pagination: { page: 9, limit: 1, total: 2, totalPages: 2 },
+      })
+    })
+
+    it.each([
+      'name=',
+      'name=%20%20',
+      'email=',
+      `name=${'a'.repeat(101)}`,
+      `email=${'a'.repeat(255)}`,
+    ])('rejects invalid filter: %s', async (query) => {
+      const response = await app.inject(`/participants?${query}`)
+      expect(response.statusCode).toBe(400)
+      expect(response.json().metadata.fields.length).toBeGreaterThan(0)
+    })
+  })
 })

@@ -18,3 +18,8 @@ export function compareSorted<Item extends { id: { toString(): string } }>(
     a.id.toString().localeCompare(b.id.toString())
   )
 }
+
+// Mirrors the SQL ILIKE "contains" filter: case-insensitive substring.
+export function contains(value: string, search: string) {
+  return value.toLowerCase().includes(search.toLowerCase())
+}

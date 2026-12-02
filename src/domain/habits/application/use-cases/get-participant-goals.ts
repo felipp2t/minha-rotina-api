@@ -1,13 +1,10 @@
 import { type Either, left, right } from '../../../../core/types/either.js'
 import type { HabitGoal } from '../../enterprise/entities/habit-goal.js'
 import type {
+  HabitGoalListInput,
   HabitGoalRepository,
-  HabitGoalSortField,
 } from '../repositories/habit-goal-repository.js'
-import type {
-  ParticipantRepository,
-  SortedPaginationInput,
-} from '../repositories/participant-repository.js'
+import type { ParticipantRepository } from '../repositories/participant-repository.js'
 import { ParticipantNotFoundError } from './errors/participant-not-found-error.js'
 
 interface ParticipantGoalsResult {
@@ -23,20 +20,16 @@ export class GetParticipantGoalsUseCase {
 
   async execute(
     participantId: string,
-    {
-      page,
-      limit,
-      sortBy,
-      direction,
-    }: SortedPaginationInput<HabitGoalSortField>,
+    input: HabitGoalListInput,
   ): Promise<Either<ParticipantNotFoundError, ParticipantGoalsResult>> {
+    const { page, limit } = input
     const participant = await this.participantRepository.findById(participantId)
 
     if (!participant) return left(new ParticipantNotFoundError())
 
     const { goals, total } = await this.habitGoalRepository.findByParticipantId(
       participantId,
-      { page, limit, sortBy, direction },
+      input,
     )
 
     return right({

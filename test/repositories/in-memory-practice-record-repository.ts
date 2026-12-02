@@ -1,7 +1,6 @@
-import type { SortedPaginationInput } from '../../src/domain/habits/application/repositories/participant-repository.js'
 import type {
+  PracticeRecordListInput,
   PracticeRecordRepository,
-  PracticeRecordSortField,
 } from '../../src/domain/habits/application/repositories/practice-record-repository.js'
 import type { PracticeRecord } from '../../src/domain/habits/enterprise/entities/practice-record.js'
 import { compareSorted } from './compare-sorted.js'
@@ -19,15 +18,15 @@ export class InMemoryPracticeRecordRepository
 
   findManyByGoalId(
     goalId: string,
-    {
-      page,
-      limit,
-      sortBy,
-      direction,
-    }: SortedPaginationInput<PracticeRecordSortField>,
+    { page, limit, sortBy, direction, from, to }: PracticeRecordListInput,
   ) {
     const ordered = this.items
-      .filter((item) => item.goalId.toString() === goalId)
+      .filter(
+        (item) =>
+          item.goalId.toString() === goalId &&
+          (from === undefined || item.date >= from) &&
+          (to === undefined || item.date <= to),
+      )
       .sort((a, b) => compareSorted(a, b, (item) => item[sortBy], direction))
     return Promise.resolve({
       records: ordered.slice((page - 1) * limit, page * limit),

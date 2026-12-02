@@ -278,4 +278,72 @@ describe('Practice record history HTTP API with PostgreSQL', () => {
     expect(paths?.['/goals/{id}/records']).toHaveProperty('get')
     expect(paths).toHaveProperty('/goals/{goalId}/records/{id}')
   })
+
+  describe('date range filter', () => {
+    async function seed() {
+      const goalId = await insertGoal()
+      const otherGoalId = await insertGoal()
+      for (const date of [
+        '2026-10-01',
+        '2026-10-02',
+        '2026-10-03',
+        '2026-10-05',
+      ])
+        await insertRecord(goalId, date)
+      await insertRecord(otherGoalId, '2026-10-02')
+      return goalId
+    }
+    const dates = async (goalId: string, query: string) => {
+      const response = await get(`/goals/${goalId}/records?${query}`)
+      expect(response.statusCode).toBe(200)
+      return response.json<{
+        data: { date: string }[]
+        pagination: { total: number; totalPages: number }
+      }>()
+    }
+
+    it.each([
+      ['from=2026-10-02', ['2026-10-02', '2026-10-03', '2026-10-05']],
+      ['to=2026-10-02', ['2026-10-01', '2026-10-02']],
+      ['from=2026-10-02&to=2026-10-03', ['2026-10-02', '2026-10-03']],
+      ['from=2026-10-03&to=2026-10-03', ['2026-10-03']],
+      ['from=2026-10-04&to=2026-10-04', []],
+    ])('bounds are inclusive: %s', async (query, expected) => {
+      const goalId = await seed()
+      const body = await dates(goalId, query)
+      expect(body.data.map((item) => item.date)).toEqual(expected)
+      expect(body.pagination.total).toBe(expected.length)
+    })
+
+    it('filters before sorting and pagination, with coherent totals', async () => {
+      const goalId = await seed()
+      const first = await dates(
+        goalId,
+        'from=2026-10-02&limit=2&sortBy=date&direction=desc',
+      )
+      expect(first.data.map((item) => item.date)).toEqual([
+        '2026-10-05',
+        '2026-10-03',
+      ])
+      expect(first.pagination).toMatchObject({ total: 3, totalPages: 2 })
+      const second = await dates(
+        goalId,
+        'from=2026-10-02&limit=2&page=2&direction=desc&sortBy=date',
+      )
+      expect(second.data.map((item) => item.date)).toEqual(['2026-10-02'])
+    })
+
+    it.each([
+      'from=2026-10-05&to=2026-10-01',
+      'from=2026-02-30',
+      'from=10/01/2026',
+      'to=',
+      'from=0000-01-01',
+    ])('rejects invalid range: %s', async (query) => {
+      const goalId = await seed()
+      const response = await get(`/goals/${goalId}/records?${query}`)
+      expect(response.statusCode).toBe(400)
+      expect(response.json().metadata.fields.length).toBeGreaterThan(0)
+    })
+  })
 })

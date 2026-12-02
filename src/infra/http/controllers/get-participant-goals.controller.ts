@@ -20,7 +20,7 @@ export const getParticipantGoalsController: FastifyPluginCallbackZod = (
         operationId: 'listParticipantGoals',
         summary: 'List participant goals',
         description:
-          'Default order: name ascending, then UUID. Choose with sortBy (name, startDate, dailyTarget) and direction.',
+          'Default order: name ascending, then UUID. Choose with sortBy (name, startDate, dailyTarget) and direction. Optional filters: name (case-insensitive substring, trimmed), unit (ML, MINUTES, REPETITIONS) and status (ACTIVE = not closed, including future start; CLOSED); all given filters must match. Filters apply before pagination, so total and totalPages count only matches.',
         tags: ['goals'],
         params: participantIdParamsSchema,
         querystring: habitGoalListQuerySchema,

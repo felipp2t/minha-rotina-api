@@ -466,7 +466,7 @@
         "tags": [
           "goals"
         ],
-        "description": "Default order: name ascending, then UUID. Choose with sortBy (name, startDate, dailyTarget) and direction.",
+        "description": "Default order: name ascending, then UUID. Choose with sortBy (name, startDate, dailyTarget) and direction. Optional filters: name (case-insensitive substring, trimmed), unit (ML, MINUTES, REPETITIONS) and status (ACTIVE = not closed, including future start; CLOSED); all given filters must match. Filters apply before pagination, so total and totalPages count only matches.",
         "parameters": [
           {
             "schema": {
@@ -516,6 +516,41 @@
             },
             "in": "query",
             "name": "direction",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "name",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ML",
+                "MINUTES",
+                "REPETITIONS"
+              ]
+            },
+            "in": "query",
+            "name": "unit",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "CLOSED"
+              ]
+            },
+            "in": "query",
+            "name": "status",
             "required": false
           },
           {
@@ -1212,7 +1247,7 @@
         "tags": [
           "participants"
         ],
-        "description": "Default order: name ascending, then UUID. Choose with sortBy (name, email) and direction.",
+        "description": "Default order: name ascending, then UUID. Choose with sortBy (name, email) and direction. Optional filters name and email match case-insensitively as a substring (trimmed); both must match. Filters apply before pagination, so total and totalPages count only matches.",
         "parameters": [
           {
             "schema": {
@@ -1261,6 +1296,26 @@
             },
             "in": "query",
             "name": "direction",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "name",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 254
+            },
+            "in": "query",
+            "name": "email",
             "required": false
           }
         ],
@@ -1878,7 +1933,7 @@
         "tags": [
           "records"
         ],
-        "description": "Default order: date ascending, then UUID. Choose with sortBy (date, quantity) and direction. Closed goals keep their history available.",
+        "description": "Default order: date ascending, then UUID. Choose with sortBy (date, quantity) and direction. Optional filters from and to (YYYY-MM-DD, both inclusive; from must not be after to) restrict the record date. Filters apply before pagination, so total and totalPages count only matches. Closed goals keep their history available.",
         "parameters": [
           {
             "schema": {
@@ -1927,6 +1982,26 @@
             },
             "in": "query",
             "name": "direction",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            "in": "query",
+            "name": "from",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            "in": "query",
+            "name": "to",
             "required": false
           },
           {
