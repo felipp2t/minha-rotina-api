@@ -2,7 +2,7 @@
 
 Backend para acompanhamento de hábitos saudáveis, desenvolvido na disciplina de Backend (Engenharia de Software), no tema **Saúde e Bem-Estar**.
 
-**Status:** as rotas de participantes, metas, registros de prática, histórico e progresso diário e o servidor MCP local estão implementados. As pendências do N3 estão em [Limitações](#limitações) e na [conferência da entrega N3](docs/entrega-n3.md).
+**Status:** as rotas de participantes, metas, registros de prática, histórico e progresso diário e o servidor MCP local estão implementados. As pendências do N3 estão na evidência do MCP (issue #29), em [Limitações](#limitações) e na [conferência da entrega N3](docs/entrega-n3.md).
 
 ## Descrição do projeto e integrantes
 
@@ -57,7 +57,7 @@ Convenção: código, campos JSON, rotas e identificadores de banco em inglês; 
 
 ## Limitações
 
-- Não há atualização (`update`) nem exclusão (`delete`) das entidades. Metas são encerradas, preservando o histórico. A aceitação desse contrato diante do requisito de CRUD por entidade **ainda não foi validada com o professor para o N3**.
+- Não há atualização (`update`) nem exclusão (`delete`) das entidades. Metas são encerradas, preservando o histórico. Conforme informado por Felipe, o professor aceitou esse contrato diante do requisito de CRUD por entidade no N3; a data e os detalhes da conversa não foram registrados ([conferência da entrega N3](docs/entrega-n3.md)).
 - As listagens têm paginação e ordenação e filtros de busca opcionais; a busca por texto não ignora acentos.
 - Não há lista geral de metas nem de registros: as metas são listadas por participante e os registros por meta.
 - O `.env` versionado contém somente valores de desenvolvimento local. Valores próprios ou sensíveis devem ir em `.env.local`, ignorado pelo Git.
