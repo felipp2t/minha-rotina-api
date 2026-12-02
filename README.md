@@ -22,7 +22,7 @@ Todos participam da integração, dos testes e da apresentação.
 
 **Problema:** pessoas que desejam manter uma rotina saudável precisam acompanhar o quanto praticaram em cada dia e consultar o histórico. O Minha Rotina reúne metas, registros e progresso em um único sistema. Por exemplo, numa meta de 30 minutos, registros de 15 e 20 minutos somam 35 e o dia é considerado cumprido, com os dois registros preservados.
 
-**Aplicação prática: Visualização de Dados.** A API agrega os registros de uma meta em uma data e devolve o total praticado, o alvo, a unidade e se o dia foi cumprido (`GET /goals/{id}/progress`). A carta C3 leva essa agregação a um agente de IA: o participante pergunta em linguagem natural “Quanto caminhei hoje?” e a resposta é montada a partir dos dados reais, por exemplo “20 de 30 minutos; faltam 10”. A aplicação usa somente as entidades do domínio e não cria tabelas.
+**Aplicação prática: Visualização de Dados.** A API agrega os registros de uma meta em uma data (ou em um período, com os totais por dia e os dias cumpridos, em `GET /goals/{id}/statistics`) e devolve o total praticado, o alvo, a unidade e se o dia foi cumprido (`GET /goals/{id}/progress`). A carta C3 leva essa agregação a um agente de IA: o participante pergunta em linguagem natural “Quanto caminhei hoje?” e a resposta é montada a partir dos dados reais, por exemplo “20 de 30 minutos; faltam 10”. A aplicação usa somente as entidades do domínio e não cria tabelas.
 
 ### Regras de negócio
 
@@ -62,7 +62,7 @@ Convenção: código, campos JSON, rotas e identificadores de banco em inglês; 
 - Não há lista geral de metas nem de registros: as metas são listadas por participante e os registros por meta.
 - O `.env` versionado contém somente valores de desenvolvimento local. Valores próprios ou sensíveis devem ir em `.env.local`, ignorado pelo Git.
 - O Docker Compose sobe somente o PostgreSQL; a API roda com pnpm.
-- As estatísticas se limitam ao progresso de uma meta em um dia. Não há agregação por período nem dashboard.
+- As estatísticas cobrem uma meta por vez: progresso de um dia e totais por período (até 366 dias). Não há agregação entre metas nem dashboard.
 - Não há autenticação: quem acessa a API pode consultar qualquer participante. A restrição a um participante existe somente no servidor MCP.
 - O MCP é local, somente de leitura e a demonstração no Codex ainda não foi registrada (issue #29).
 - Frontend e notificações ficam fora do escopo.
@@ -94,6 +94,7 @@ URL base local: `http://localhost:3333`. A documentação interativa fica em `/d
 | GET | `/goals/{id}/records` | Consultar histórico |
 | GET | `/goals/{goalId}/records/{id}` | Buscar um registro da meta |
 | GET | `/goals/{id}/progress?date=AAAA-MM-DD` | Consultar progresso diário |
+| GET | `/goals/{id}/statistics?from=AAAA-MM-DD&to=AAAA-MM-DD` | Consultar estatísticas por período |
 
 As três listagens aceitam `page` e `limit` (padrões 1 e 20, máximo de 100). A ordenação usa `sortBy` e `direction` (`asc` ou `desc`, padrão `asc`), com UUID crescente como desempate: participantes aceitam `name` (padrão) e `email`; metas, `name` (padrão), `startDate` e `dailyTarget`; registros, `date` (padrão) e `quantity`. Valores inválidos retornam `400`. Exemplo: `GET /participants?sortBy=email&direction=desc`.
 
@@ -226,6 +227,18 @@ GET /goals/189bc8fc-9e93-4c18-a48e-d11fd7ad4b02/progress?date=2026-10-09
 
 ```json
 {"goalId":"189bc8fc-9e93-4c18-a48e-d11fd7ad4b02","date":"2026-10-09","unit":"MINUTES","dailyTarget":30,"totalCompleted":35,"completed":true}
+```
+
+### GET /goals/{id}/statistics
+
+Totais por dia e dias cumpridos de um período (`from` e `to` obrigatórios e inclusivos, até 366 dias, entre o início da meta e hoje). Dias sem registros aparecem com total zero. O exemplo considera registros de 15 e 20 minutos em 09/10. Resposta `200`.
+
+```http
+GET /goals/189bc8fc-9e93-4c18-a48e-d11fd7ad4b02/statistics?from=2026-10-09&to=2026-10-11
+```
+
+```json
+{"goalId":"189bc8fc-9e93-4c18-a48e-d11fd7ad4b02","from":"2026-10-09","to":"2026-10-11","unit":"MINUTES","dailyTarget":30,"totalDays":3,"completedDays":1,"totalCompleted":35,"days":[{"date":"2026-10-09","totalCompleted":35,"completed":true},{"date":"2026-10-10","totalCompleted":0,"completed":false},{"date":"2026-10-11","totalCompleted":0,"completed":false}]}
 ```
 
 ### POST /goals/{id}/closure
@@ -379,14 +392,14 @@ Os casos de uso recebem o contrato de Repository por construtor e retornam falha
 | Entidade de domínio | `PracticeRecord` — `domain/habits/enterprise/entities/practice-record.ts` |
 | Serviço de domínio compartilhado | `todayInSaoPaulo` — `domain/habits/enterprise/services/today-in-sao-paulo.ts` |
 | Contrato de Repository | `PracticeRecordRepository` — `domain/habits/application/repositories/practice-record-repository.ts` |
-| Services / casos de uso | `CreatePracticeRecordUseCase`, `GetPracticeRecordsUseCase`, `GetPracticeRecordUseCase`, `GetDailyProgressUseCase` — `domain/habits/application/use-cases/` |
+| Services / casos de uso | `CreatePracticeRecordUseCase`, `GetPracticeRecordsUseCase`, `GetPracticeRecordUseCase`, `GetDailyProgressUseCase`, `GetGoalStatisticsUseCase` — `domain/habits/application/use-cases/` |
 | Erros | `HabitGoalClosedError`, `HabitGoalNotFoundError`, `InvalidPracticeDateError`, `InvalidProgressDateError`, `PracticeRecordNotFoundError` — `domain/habits/application/use-cases/errors/` |
 | Repositories PostgreSQL | `DrizzlePracticeRecordRepository` em `infra/db/drizzle/repositories/practice-record-repository.ts`; `DrizzleHabitGoalRepository` também fornece os dados da meta |
 | Mapper | `DrizzlePracticeRecordMapper` — `infra/db/drizzle/mappers/drizzle-practice-record-mapper.ts` |
 | Schema de banco | `practiceRecords` — `infra/db/drizzle/schema/practice-records.ts`; consulta a `habitGoals` para validar estado da meta |
 | DTOs de entrada/saída e validação | schemas Zod e tipos inferidos — `infra/http/schemas/practice-record.schema.ts` |
-| Controllers | `createPracticeRecordController`, `getPracticeRecordsController`, `getPracticeRecordController`, `getDailyProgressController` — `infra/http/controllers/` |
-| Factories / injeção por construtor | `makeCreatePracticeRecordUseCase`, `makeGetPracticeRecordsUseCase`, `makeGetPracticeRecordUseCase`, `makeGetDailyProgressUseCase` — `infra/http/factories/` |
+| Controllers | `createPracticeRecordController`, `getPracticeRecordsController`, `getPracticeRecordController`, `getDailyProgressController`, `getGoalStatisticsController` — `infra/http/controllers/` |
+| Factories / injeção por construtor | `makeCreatePracticeRecordUseCase`, `makeGetPracticeRecordsUseCase`, `makeGetPracticeRecordUseCase`, `makeGetDailyProgressUseCase`, `makeGetGoalStatisticsUseCase` — `infra/http/factories/` |
 
 ### Classes compartilhadas
 

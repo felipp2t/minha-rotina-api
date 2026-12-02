@@ -16,6 +16,11 @@ export interface PracticeRecordPage {
   total: number
 }
 
+export interface DailyTotal {
+  date: string
+  total: number
+}
+
 export abstract class PracticeRecordRepository {
   abstract create(record: PracticeRecord): Promise<boolean>
   abstract findManyByGoalId(
@@ -27,4 +32,10 @@ export abstract class PracticeRecordRepository {
     goalId: string,
     date: string,
   ): Promise<number>
+  // Returns only dates with records; empty days are filled by the use case.
+  abstract sumQuantitiesByDateRange(
+    goalId: string,
+    from: string,
+    to: string,
+  ): Promise<DailyTotal[]>
 }

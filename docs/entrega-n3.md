@@ -67,5 +67,5 @@ Lacunas que precisam de implementação ou decisão, abertas em 01/12/2026:
 | Lacuna | Issue |
 |---|---|
 | CRUD exigido pelo N3 (depende da resposta do professor) | [#35](https://github.com/felipp2t/minha-rotina-api/issues/35) |
-| Estatísticas por período para a Visualização de Dados (recomendada) | [#39](https://github.com/felipp2t/minha-rotina-api/issues/39) |
+| Estatísticas por período para a Visualização de Dados (recomendada) | [#39](https://github.com/felipp2t/minha-rotina-api/issues/39): `GET /goals/{id}/statistics` implementada |
 | Evidência do MCP no Codex | [#29](https://github.com/felipp2t/minha-rotina-api/issues/29) |

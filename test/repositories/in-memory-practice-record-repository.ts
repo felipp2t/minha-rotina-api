@@ -49,4 +49,20 @@ export class InMemoryPracticeRecordRepository
         .reduce((total, item) => total + item.quantity, 0),
     )
   }
+
+  sumQuantitiesByDateRange(goalId: string, from: string, to: string) {
+    const totals = new Map<string, number>()
+    for (const item of this.items) {
+      if (
+        item.goalId.toString() === goalId &&
+        item.date >= from &&
+        item.date <= to
+      ) {
+        totals.set(item.date, (totals.get(item.date) ?? 0) + item.quantity)
+      }
+    }
+    return Promise.resolve(
+      [...totals].map(([date, total]) => ({ date, total })),
+    )
+  }
 }
