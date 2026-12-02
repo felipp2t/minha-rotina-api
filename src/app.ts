@@ -12,6 +12,7 @@ import { createHabitGoalController } from './infra/http/controllers/create-habit
 import { createParticipantController } from './infra/http/controllers/create-participant.controller.js'
 import { createPracticeRecordController } from './infra/http/controllers/create-practice-record.controller.js'
 import { getDailyProgressController } from './infra/http/controllers/get-daily-progress.controller.js'
+import { getGoalStatisticsController } from './infra/http/controllers/get-goal-statistics.controller.js'
 import { getHabitGoalController } from './infra/http/controllers/get-habit-goal.controller.js'
 import { getParticipantController } from './infra/http/controllers/get-participant.controller.js'
 import { getParticipantGoalsController } from './infra/http/controllers/get-participant-goals.controller.js'
@@ -41,5 +42,6 @@ export function buildApp({ logger = false }: { logger?: boolean } = {}) {
   app.register(getPracticeRecordsController)
   app.register(getPracticeRecordController)
   app.register(getDailyProgressController)
+  app.register(getGoalStatisticsController)
   return app
 }

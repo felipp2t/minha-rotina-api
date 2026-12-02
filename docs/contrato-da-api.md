@@ -1,6 +1,6 @@
 # Minha Rotina: contrato da API
 
-Status: rotas de participantes, `POST /goals`, `GET /goals/{id}`, `GET /participants/{id}/goals`, `POST /goals/{id}/records`, `GET /goals/{id}/records`, `GET /goals/{goalId}/records/{id}` e `GET /goals/{id}/progress` implementadas e testadas; `POST /goals/{id}/closure` também implementado.
+Status: rotas de participantes, `POST /goals`, `GET /goals/{id}`, `GET /participants/{id}/goals`, `POST /goals/{id}/records`, `GET /goals/{id}/records`, `GET /goals/{goalId}/records/{id}` e `GET /goals/{id}/progress` e `GET /goals/{id}/statistics` implementadas e testadas; `POST /goals/{id}/closure` também implementado.
 
 ## Convenções
 
@@ -47,6 +47,7 @@ Parâmetros de consulta não definidos para a operação retornam `400`, com cad
 | `GET /participants/{id}/goals` | `page`, `limit` |
 | `GET /goals/{id}/records` | `page`, `limit` |
 | `GET /goals/{id}/progress` | `date` (obrigatório) |
+| `GET /goals/{id}/statistics` | `from` e `to` (obrigatórios) |
 | Demais operações deste contrato | Nenhum |
 
 Por exemplo, `GET /participants?pag=1` retorna HTTP `400`:
@@ -180,6 +181,21 @@ Data de consulta obrigatória. Sem corpo de entrada. Saída `200`, considerando 
 Dia válido sem registros retorna total zero e `completed: false`. Comportamento confirmado: aceitar consultas entre o início e hoje, inclusive de metas encerradas; fora desse intervalo retornar `400`. Uma meta com início futuro ainda não possui data válida para consultar progresso. Meta inexistente retorna `404`.
 
 O cálculo de progresso soma todos os registros da meta na data consultada, independentemente da paginação da listagem de registros.
+
+### GET /goals/{id}/statistics?from=2026-10-09&to=2026-10-11
+
+Estatísticas por período, para a Visualização de Dados. Reutiliza o progresso diário: cada dia soma os registros da meta e é cumprido quando a soma alcança ou supera o alvo. Sem corpo de entrada. `from` e `to` são obrigatórios (`AAAA-MM-DD`), inclusivos. Saída `200`, considerando 15 + 20 minutos em 09/10 e nenhum registro em 10/10 e 11/10:
+
+```json
+{"goalId":"189bc8fc-9e93-4c18-a48e-d11fd7ad4b02","from":"2026-10-09","to":"2026-10-11","unit":"MINUTES","dailyTarget":30,"totalDays":3,"completedDays":1,"totalCompleted":35,"days":[{"date":"2026-10-09","totalCompleted":35,"completed":true},{"date":"2026-10-10","totalCompleted":0,"completed":false},{"date":"2026-10-11","totalCompleted":0,"completed":false}]}
+```
+
+- `days` lista todos os dias do período, em ordem crescente; dia sem registros aparece com total zero e `completed: false`.
+- `totalDays` conta os dias do período, `completedDays` os dias cumpridos e `totalCompleted` soma os totais diários, na unidade da meta.
+- O período segue a regra do progresso diário: começa no início da meta ou depois e termina hoje (`America/Sao_Paulo`) ou antes; metas encerradas são aceitas; meta com início futuro retorna `400`.
+- O período tem no máximo 366 dias; mais que isso retorna `400`.
+- `from` ou `to` ausente ou inválido, `from` posterior a `to` e parâmetros desconhecidos retornam `400`. Meta inexistente retorna `404`.
+- Não há agregação entre metas nem por participante nesta etapa: a unidade da meta define o que o total significa.
 
 ## Erros
 

@@ -90,4 +90,22 @@ export class DrizzlePracticeRecordRepository
       )
     return Number(result?.total ?? 0)
   }
+
+  async sumQuantitiesByDateRange(goalId: string, from: string, to: string) {
+    const rows = await this.database.db
+      .select({
+        date: practiceRecords.date,
+        total: sql<string>`sum(${practiceRecords.quantity})`,
+      })
+      .from(practiceRecords)
+      .where(
+        and(
+          eq(practiceRecords.goalId, goalId),
+          gte(practiceRecords.date, from),
+          lte(practiceRecords.date, to),
+        ),
+      )
+      .groupBy(practiceRecords.date)
+    return rows.map((row) => ({ date: row.date, total: Number(row.total) }))
+  }
 }

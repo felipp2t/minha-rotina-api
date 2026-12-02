@@ -64,6 +64,8 @@ Usar Swagger UI ou Postman e datas calculadas em `America/Sao_Paulo`. Nos testes
 | Enviar `quantidad` em vez de `quantity` no registro | `400`, informando campo desconhecido e ausência do campo obrigatório |
 | Enviar parâmetro de consulta desconhecido, como `pag` nas listagens | `400`, com o nome do parâmetro em `metadata.fields` |
 | Enviar `page` ou `limit` à consulta de progresso | `400`, pois essa rota aceita somente `date` |
+| Consultar estatísticas de um período com dias sem registros | `200`, com todos os dias listados, dias vazios com total zero e contagem de dias cumpridos |
+| Consultar estatísticas com período fora do intervalo da meta, acima de 366 dias, invertido, incompleto ou com parâmetro desconhecido | `400` |
 | Enviar parâmetro de consulta a uma operação que não aceita nenhum | `400`, com o nome do parâmetro em `metadata.fields` |
 | Subir em clone novo com banco vazio | Migrations criam tabelas e README permite executar |
 
