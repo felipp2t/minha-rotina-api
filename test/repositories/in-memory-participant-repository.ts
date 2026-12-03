@@ -1,8 +1,9 @@
 import type {
-  PaginationInput,
+  ParticipantListInput,
   ParticipantRepository,
 } from '../../src/domain/habits/application/repositories/participant-repository.js'
 import type { Participant } from '../../src/domain/habits/enterprise/entities/participant.js'
+import { compareSorted, contains } from './compare-sorted.js'
 
 // Provides participant persistence for unit tests without PostgreSQL.
 export class InMemoryParticipantRepository implements ParticipantRepository {
@@ -24,12 +25,21 @@ export class InMemoryParticipantRepository implements ParticipantRepository {
       this.items.find((item) => item.id.toString() === id) ?? null,
     )
   }
-  findAll({ page, limit }: PaginationInput) {
-    const ordered = [...this.items].sort(
-      (a, b) =>
-        a.name.localeCompare(b.name) ||
-        a.id.toString().localeCompare(b.id.toString()),
-    )
+  findAll({
+    page,
+    limit,
+    sortBy,
+    direction,
+    name,
+    email,
+  }: ParticipantListInput) {
+    const ordered = this.items
+      .filter(
+        (item) =>
+          (name === undefined || contains(item.name, name)) &&
+          (email === undefined || contains(item.email, email)),
+      )
+      .sort((a, b) => compareSorted(a, b, (item) => item[sortBy], direction))
     return Promise.resolve({
       participants: ordered.slice((page - 1) * limit, page * limit),
       total: ordered.length,

@@ -1,6 +1,10 @@
 import { z } from 'zod'
 import type { HabitGoal } from '../../../domain/habits/enterprise/entities/habit-goal.js'
-import { participantListQuerySchema } from './participant.schema.js'
+import {
+  listQueryShape,
+  safeOffsetCheck,
+  textFilterSchema,
+} from './participant.schema.js'
 
 export const habitGoalUnitSchema = z.enum(['ML', 'MINUTES', 'REPETITIONS'])
 export const createHabitGoalBodySchema = z.strictObject({
@@ -43,7 +47,14 @@ export function toHabitGoalDto(goal: HabitGoal): HabitGoalDto {
 export const habitGoalIdParamsSchema = z.strictObject({
   id: z.uuid('Informe um UUID válido.'),
 })
-export const habitGoalListQuerySchema = participantListQuerySchema
+export const habitGoalListQuerySchema = z
+  .strictObject({
+    ...listQueryShape(['name', 'startDate', 'dailyTarget']),
+    name: textFilterSchema(100),
+    unit: habitGoalUnitSchema.optional(),
+    status: z.enum(['ACTIVE', 'CLOSED']).optional(),
+  })
+  .refine(...safeOffsetCheck)
 export const habitGoalListSchema = z.object({
   data: z.array(habitGoalSchema),
   pagination: z.object({

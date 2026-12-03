@@ -18,6 +18,8 @@ export const getParticipantsController: FastifyPluginCallbackZod = (
       schema: {
         operationId: 'listParticipants',
         summary: 'List participants',
+        description:
+          'Default order: name ascending, then UUID. Choose with sortBy (name, email) and direction. Optional filters name and email match case-insensitively as a substring (trimmed); both must match. Filters apply before pagination, so total and totalPages count only matches.',
         tags: ['participants'],
         querystring: participantListQuerySchema,
         response: {

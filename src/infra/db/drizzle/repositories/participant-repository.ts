@@ -1,10 +1,11 @@
-import { asc, count, eq } from 'drizzle-orm'
+import { and, asc, count, desc, eq, ilike } from 'drizzle-orm'
 import type {
-  PaginationInput,
+  ParticipantListInput,
   ParticipantRepository,
 } from '../../../../domain/habits/application/repositories/participant-repository.js'
 import type { Participant } from '../../../../domain/habits/enterprise/entities/participant.js'
 import type { Database } from '../../database.js'
+import { containsPattern } from '../contains-pattern.js'
 import { DrizzleParticipantMapper } from '../mappers/drizzle-participant-mapper.js'
 import { participants } from '../schema/participants.js'
 
@@ -38,16 +39,34 @@ export class DrizzleParticipantRepository implements ParticipantRepository {
     return row ? DrizzleParticipantMapper.toDomain(row) : null
   }
 
-  findAll({ page, limit }: PaginationInput) {
+  findAll({
+    page,
+    limit,
+    sortBy,
+    direction,
+    name,
+    email,
+  }: ParticipantListInput) {
+    const filter = and(
+      name === undefined
+        ? undefined
+        : ilike(participants.name, containsPattern(name)),
+      email === undefined
+        ? undefined
+        : ilike(participants.email, containsPattern(email)),
+    )
+    const order = direction === 'desc' ? desc : asc
     return this.database.db.transaction(
       async (transaction) => {
         const [result] = await transaction
           .select({ total: count() })
           .from(participants)
+          .where(filter)
         const rows = await transaction
           .select()
           .from(participants)
-          .orderBy(asc(participants.name), asc(participants.id))
+          .where(filter)
+          .orderBy(order(participants[sortBy]), asc(participants.id))
           .limit(limit)
           .offset((page - 1) * limit)
         return {

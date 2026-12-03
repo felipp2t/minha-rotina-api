@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { PracticeRecord } from '../../../domain/habits/enterprise/entities/practice-record.js'
-import { participantListQuerySchema } from './participant.schema.js'
+import { listQueryShape, safeOffsetCheck } from './participant.schema.js'
 
 const MAX_QUANTITY = 2_147_483_647
 
@@ -11,7 +11,24 @@ export const practiceRecordParamsSchema = z.strictObject({
   goalId: z.uuid('Informe um UUID válido.'),
   id: z.uuid('Informe um UUID válido.'),
 })
-export const practiceRecordListQuerySchema = participantListQuerySchema
+const dateFilterSchema = z.iso
+  .date('Informe uma data válida no formato AAAA-MM-DD.')
+  .refine((date) => date >= '0001-01-01', 'Informe uma data válida.')
+  .optional()
+export const practiceRecordListQuerySchema = z
+  .strictObject({
+    ...listQueryShape(['date', 'quantity']),
+    from: dateFilterSchema,
+    to: dateFilterSchema,
+  })
+  .refine(...safeOffsetCheck)
+  .refine(
+    ({ from, to }) => from === undefined || to === undefined || from <= to,
+    {
+      message: 'A data inicial não pode ser posterior à data final.',
+      path: ['from'],
+    },
+  )
 export const createPracticeRecordBodySchema = z.strictObject({
   date: z.iso.date('Informe uma data válida no formato AAAA-MM-DD.'),
   quantity: z

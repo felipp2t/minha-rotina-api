@@ -11,6 +11,11 @@ Usar Swagger UI ou Postman e datas calculadas em `America/Sao_Paulo`. Nos testes
 | Listar participantes e metas com nomes repetidos | Ordem crescente por nome e desempate por UUID |
 | Listar registros de datas distintas ou da mesma data | Ordem crescente por data e desempate por UUID |
 | Listar sem parâmetros de paginação | Página 1, limite 20, resposta com `data` e `pagination` |
+| Listar com `sortBy` e `direction` válidos, inválidos ou combinados com paginação | Ordem escolhida com UUID crescente como desempate; campo ou direção inválidos retornam `400` |
+| Listar participantes com `name` ou `email` parciais, em qualquer caixa | Só os que contêm o trecho; `total` e `totalPages` refletem o filtro |
+| Listar metas com `name`, `unit` e `status` (`ACTIVE` ou `CLOSED`), isolados ou combinados | Só as que atendem a todos; metas de outros participantes não aparecem |
+| Listar registros com `from` e/ou `to` | Intervalo inclusivo; `from` posterior a `to` retorna `400` |
+| Informar filtro vazio, `unit`/`status` fora da lista ou data inválida | `400` com o campo em `metadata.fields` |
 | Consultar páginas consecutivas de uma listagem sem alterações nos dados | Ordenação preservada, sem repetir ou omitir itens; totais da listagem completos |
 | Informar `limit=1` ou `limit=100` | Aceito |
 | Informar `page` zero, negativo, fracionado ou não numérico | `400`, erro no campo `page` |
@@ -59,6 +64,8 @@ Usar Swagger UI ou Postman e datas calculadas em `America/Sao_Paulo`. Nos testes
 | Enviar `quantidad` em vez de `quantity` no registro | `400`, informando campo desconhecido e ausência do campo obrigatório |
 | Enviar parâmetro de consulta desconhecido, como `pag` nas listagens | `400`, com o nome do parâmetro em `metadata.fields` |
 | Enviar `page` ou `limit` à consulta de progresso | `400`, pois essa rota aceita somente `date` |
+| Consultar estatísticas de um período com dias sem registros | `200`, com todos os dias listados, dias vazios com total zero e contagem de dias cumpridos |
+| Consultar estatísticas com período fora do intervalo da meta, acima de 366 dias, invertido, incompleto ou com parâmetro desconhecido | `400` |
 | Enviar parâmetro de consulta a uma operação que não aceita nenhum | `400`, com o nome do parâmetro em `metadata.fields` |
 | Subir em clone novo com banco vazio | Migrations criam tabelas e README permite executar |
 

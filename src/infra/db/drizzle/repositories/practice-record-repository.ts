@@ -1,6 +1,8 @@
-import { and, asc, count, eq, isNull, sql } from 'drizzle-orm'
-import type { PaginationInput } from '../../../../domain/habits/application/repositories/participant-repository.js'
-import type { PracticeRecordRepository } from '../../../../domain/habits/application/repositories/practice-record-repository.js'
+import { and, asc, count, desc, eq, gte, isNull, lte, sql } from 'drizzle-orm'
+import type {
+  PracticeRecordListInput,
+  PracticeRecordRepository,
+} from '../../../../domain/habits/application/repositories/practice-record-repository.js'
 import type { PracticeRecord } from '../../../../domain/habits/enterprise/entities/practice-record.js'
 import type { Database } from '../../database.js'
 import { DrizzlePracticeRecordMapper } from '../mappers/drizzle-practice-record-mapper.js'
@@ -36,18 +38,27 @@ export class DrizzlePracticeRecordRepository
     })
   }
 
-  findManyByGoalId(goalId: string, { page, limit }: PaginationInput) {
+  findManyByGoalId(
+    goalId: string,
+    { page, limit, sortBy, direction, from, to }: PracticeRecordListInput,
+  ) {
+    const filter = and(
+      eq(practiceRecords.goalId, goalId),
+      from === undefined ? undefined : gte(practiceRecords.date, from),
+      to === undefined ? undefined : lte(practiceRecords.date, to),
+    )
+    const order = direction === 'desc' ? desc : asc
     return this.database.db.transaction(
       async (transaction) => {
         const [result] = await transaction
           .select({ total: count() })
           .from(practiceRecords)
-          .where(eq(practiceRecords.goalId, goalId))
+          .where(filter)
         const rows = await transaction
           .select()
           .from(practiceRecords)
-          .where(eq(practiceRecords.goalId, goalId))
-          .orderBy(asc(practiceRecords.date), asc(practiceRecords.id))
+          .where(filter)
+          .orderBy(order(practiceRecords[sortBy]), asc(practiceRecords.id))
           .limit(limit)
           .offset((page - 1) * limit)
         return {
@@ -78,5 +89,23 @@ export class DrizzlePracticeRecordRepository
         and(eq(practiceRecords.goalId, goalId), eq(practiceRecords.date, date)),
       )
     return Number(result?.total ?? 0)
+  }
+
+  async sumQuantitiesByDateRange(goalId: string, from: string, to: string) {
+    const rows = await this.database.db
+      .select({
+        date: practiceRecords.date,
+        total: sql<string>`sum(${practiceRecords.quantity})`,
+      })
+      .from(practiceRecords)
+      .where(
+        and(
+          eq(practiceRecords.goalId, goalId),
+          gte(practiceRecords.date, from),
+          lte(practiceRecords.date, to),
+        ),
+      )
+      .groupBy(practiceRecords.date)
+    return rows.map((row) => ({ date: row.date, total: Number(row.total) }))
   }
 }

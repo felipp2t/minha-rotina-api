@@ -1,16 +1,15 @@
 import type {
-  PaginationInput,
+  ParticipantListInput,
   ParticipantRepository,
 } from '../repositories/participant-repository.js'
 
 export class GetParticipantsUseCase {
   constructor(private readonly participantRepository: ParticipantRepository) {}
 
-  async execute({ page, limit }: PaginationInput) {
-    const { participants, total } = await this.participantRepository.findAll({
-      page,
-      limit,
-    })
+  async execute(input: ParticipantListInput) {
+    const { page, limit } = input
+    const { participants, total } =
+      await this.participantRepository.findAll(input)
 
     return {
       participants,

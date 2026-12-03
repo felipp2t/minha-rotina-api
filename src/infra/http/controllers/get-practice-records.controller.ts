@@ -20,7 +20,7 @@ export const getPracticeRecordsController: FastifyPluginCallbackZod = (
         operationId: 'listPracticeRecords',
         summary: 'List practice records of a goal',
         description:
-          'Ordered by date and UUID. Closed goals keep their history available.',
+          'Default order: date ascending, then UUID. Choose with sortBy (date, quantity) and direction. Optional filters from and to (YYYY-MM-DD, both inclusive; from must not be after to) restrict the record date. Filters apply before pagination, so total and totalPages count only matches. Closed goals keep their history available.',
         tags: ['records'],
         params: goalIdParamsSchema,
         querystring: practiceRecordListQuerySchema,

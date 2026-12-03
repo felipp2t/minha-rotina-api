@@ -1,6 +1,9 @@
-import type { HabitGoalRepository } from '../../src/domain/habits/application/repositories/habit-goal-repository.js'
-import type { PaginationInput } from '../../src/domain/habits/application/repositories/participant-repository.js'
+import type {
+  HabitGoalListInput,
+  HabitGoalRepository,
+} from '../../src/domain/habits/application/repositories/habit-goal-repository.js'
 import type { HabitGoal } from '../../src/domain/habits/enterprise/entities/habit-goal.js'
+import { compareSorted, contains } from './compare-sorted.js'
 
 export class InMemoryHabitGoalRepository implements HabitGoalRepository {
   items: HabitGoal[] = []
@@ -29,15 +32,17 @@ export class InMemoryHabitGoalRepository implements HabitGoalRepository {
 
   async findByParticipantId(
     participantId: string,
-    { page, limit }: PaginationInput,
+    { page, limit, sortBy, direction, name, unit, status }: HabitGoalListInput,
   ) {
     const ordered = this.items
-      .filter((goal) => goal.participantId.toString() === participantId)
-      .sort(
-        (a, b) =>
-          a.name.localeCompare(b.name) ||
-          a.id.toString().localeCompare(b.id.toString()),
+      .filter(
+        (goal) =>
+          goal.participantId.toString() === participantId &&
+          (name === undefined || contains(goal.name, name)) &&
+          (unit === undefined || goal.unit === unit) &&
+          (status === undefined || goal.isClosed === (status === 'CLOSED')),
       )
+      .sort((a, b) => compareSorted(a, b, (item) => item[sortBy], direction))
     return {
       goals: ordered.slice((page - 1) * limit, page * limit),
       total: ordered.length,
